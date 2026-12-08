@@ -9,9 +9,13 @@ async function getToken() {
   const r = await fetch(AUTH, {
     method: 'POST',
     headers: { 'content-type': 'application/x-www-form-urlencoded' },
-    body: new URLSearchParams({ grant_type: 'client_credentials', client_id: process.env.TDX_ID, client_secret: process.env.TDX_SECRET })
+    body: new URLSearchParams({ grant_type: 'client_credentials', client_id: String(process.env.TDX_ID || '').trim(), client_secret: String(process.env.TDX_SECRET || '').trim() })
   });
-  if (!r.ok) throw new Error('取得 TDX token 失敗 ' + r.status);
+  if (!r.ok) {
+    let why = '';
+    try { const e = await r.json(); why = [e.error, e.error_description].filter(Boolean).join(' - '); } catch (x) {}
+    throw new Error('取得 TDX token 失敗 ' + r.status + (why ? '（' + why + '）' : ''));
+  }
   const j = await r.json();
   token = j.access_token;
   tokenExp = Date.now() + Math.max(60, (j.expires_in || 3600) - 300) * 1000;
@@ -21,8 +25,9 @@ async function getToken() {
 module.exports = async (req, res) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
   const path = String((req.query && req.query.path) || '');
-  const hasKey = !!(process.env.TDX_ID && process.env.TDX_SECRET);
-  if (!path) return res.status(200).json({ ok: true, msg: '中繼站運作中', key: hasKey });
+  const id = String(process.env.TDX_ID || '').trim(), sec = String(process.env.TDX_SECRET || '').trim();
+  const hasKey = !!(id && sec);
+  if (!path) return res.status(200).json({ ok: true, msg: '中繼站運作中', key: hasKey, idLen: id.length, secretLen: sec.length, idStart: id.slice(0, 11) });
   if (!/^\/v1\/Parking\/[A-Za-z0-9\/]+$/.test(path)) return res.status(400).json({ error: '只允許停車資料路徑' });
   if (!hasKey) return res.status(500).json({ error: '還沒設定 TDX_ID / TDX_SECRET 環境變數' });
   try {
