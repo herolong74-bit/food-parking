@@ -711,7 +711,7 @@ $('#lvTest').addEventListener('click',async()=>{
   lvUrl=$('#lvUrl').value.trim();save('pk_lvurl',lvUrl);
   if(!base()){dg.textContent='請先填入中繼站網址';return}
   const city=$('#lvCity').value,out=[];dg.textContent='測試中…';
-  try{const r=await fetch(base());const j=await r.json();out.push('中繼站：'+(r.ok?'正常':'錯誤 '+r.status)+'・金鑰'+(j.key?'已設定':'未設定'))}catch(e){out.push('中繼站連不上：'+e.message)}
+  try{const r=await fetch(base());const j=await r.json();out.push('中繼站：'+(r.ok?'正常':'錯誤 '+r.status)+'・金鑰'+(j.key?'已設定':'未設定')+(j.idLen!=null?'（Id '+j.idLen+' 字，開頭 '+j.idStart+'…；Secret '+j.secretLen+' 字）':''))}catch(e){out.push('中繼站連不上：'+e.message)}
   for(const m of ['road','lot'])for(const k of ['info','live'])for(const p of EP[m][k]){const path=p.replace('{c}',city);try{const r=await get(path);out.push((r.status===200?'✔ ':'✘ ')+path.replace('/v1/Parking/','')+'  '+r.status+(r.status===200?'・'+arr(r.j).length+' 筆':'・'+(r.t||'').slice(0,80)))}catch(e){out.push('✘ '+path+'  '+e.message)}}
   dg.textContent=out.join('\n');
 });
