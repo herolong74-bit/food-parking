@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>美食停車好方便</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#141a44">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="美食停車">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 路邊的交通標誌，直接、好按、看一眼就懂
+   IDEA: 台灣停車場的藍底白字 P 牌 + 柏油路上的白色停車格線
+   PICTURE: 工具本身——大 P 牌搜尋區在最上方
+   COLOUR/TYPE: 柏油深灰為底、標誌藍、路緣黃強調；Noto Sans TC 900/500
+   LAYOUT: 單欄手機版，底部固定分頁列，寬螢幕置中 560px */
+:root{color-scheme:light dark;--bg:light-dark(#eef0f2,#15181c);--card:light-dark(#fff,#20252b);--ink:light-dark(#14171a,#f1f3f5);--mute:light-dark(#5b636b,#a3abb3);--line:light-dark(#d9dde1,#323941);--blue:#0b5ed7;--blue2:light-dark(#e6efff,#132a4d);--road:#262b31;--yel:#ffc21a;--red:#e5372b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
+.wrap{max-width:560px;margin:0 auto;padding:0 16px}
+h2{font-size:22px;line-height:1.2;margin:0 0 4px;font-weight:900}
+.sub{color:var(--mute);font-size:14px;margin:0 0 14px}
+button,input,select{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 16px;border-radius:12px;border:0;background:var(--blue);color:#fff;font-weight:700;text-decoration:none;text-align:center}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn.warn{background:var(--red)}
+input[type=text],input[type=number],input[type=url],select{width:100%;min-height:48px;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg)}
+label.f{display:block;font-size:14px;font-weight:500;margin:10px 0 4px}
+.view{display:none}.view.on{display:block}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:linear-gradient(180deg,#141a44,#3a2c5c 60%,#2a2f45);padding-top:env(safe-area-inset-top)}
+.vbox{position:relative;max-width:760px;margin:0 auto;aspect-ratio:16/9;container-type:inline-size;overflow:hidden}
+.vbox video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+
+.vctl{position:absolute;right:1.5cqw;bottom:2cqw;display:flex;gap:6px}
+.vctl button{min-height:34px;padding:4px 12px;border:0;border-radius:999px;background:rgba(0,0,0,.42);color:#fff;font-size:13px;font-weight:700;backdrop-filter:blur(4px)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (min-width:600px){.vctl button{font-size:14px}}
+</style>
+<header class="hero">
+  <h1 class="sr">美食停車好方便</h1>
+  <div class="vbox">
+    <video id="hv" src="header.mp4" poster="header-end.jpg" muted playsinline autoplay preload="auto" aria-hidden="true"></video>
+    <div class="vctl"><button id="hvSkip">略過</button><button id="hvReplay" hidden>重播</button></div>
+  </div>
+</header>
+
+<main class="wrap" style="padding-top:18px">
+
+<style>
+.quick{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.qk{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:84px;padding:14px;border-radius:14px;background:var(--card);border:1.5px solid var(--line);color:var(--ink);text-decoration:none}
+.qk b{font-size:17px}.qk span{font-size:13px;color:var(--mute)}
+.qk.main{grid-column:1/-1;background:var(--blue);border-color:var(--blue);color:#fff;min-height:92px}
+.qk.main span{color:#dce8ff}.qk.main b{font-size:21px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 12px}
+.chip{min-height:40px;padding:6px 14px;border-radius:999px;border:1.5px solid var(--line);background:transparent;font-size:15px}
+.chip[aria-pressed=true]{background:var(--blue2);border-color:var(--blue);color:var(--blue);font-weight:700}
+:root[data-theme=dark] .chip[aria-pressed=true],.chip[aria-pressed=true]{color:light-dark(var(--blue),#8fb8ff)}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.note{font-size:13px;color:var(--mute);margin:10px 0 0}
+</style>
+<section id="find" class="view on">
+  <style>
+  .fhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:4px}
+  .fhead h2{margin:0}
+  .vt{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:16px;background:linear-gradient(90deg,#dccd52,#86c884 50%,#4dc0c1);box-shadow:0 4px 12px rgba(0,0,0,.12)}
+  .vt button{min-width:72px;min-height:44px;padding:0 14px;border:0;border-radius:12px;background:transparent;color:#fff;font-weight:900;font-size:16px;letter-spacing:.1em;text-shadow:0 1px 2px rgba(0,0,0,.18)}
+  .vt button[aria-pressed=true]{background:#fff;color:#e0457b;text-shadow:none;box-shadow:0 2px 6px rgba(0,0,0,.12)}
+  </style>
+  <div class="fhead">
+    <h2>找車位</h2>
+    <div class="vt" role="group" aria-label="車種">
+      <button id="vCar" aria-pressed="true">汽車</button>
+      <button id="vMoto" aria-pressed="false">機車</button>
+    </div>
+  </div>
+  <p class="sub">點一下就用你目前的位置在地圖 App 裡找</p>
+  <div class="chips" id="mapSel" role="group" aria-label="地圖 App" style="margin-top:0"></div>
+  <div class="quick" id="quick"></div>
+
+  <div class="card" style="margin-top:14px" id="liveCard">
+    <h2 style="font-size:18px">即時空位</h2>
+    <p class="sub" style="margin-bottom:10px">交通部 TDX 即時資料，依距離排序</p>
+    <div class="seg2" role="group" aria-label="種類">
+      <button id="lvRoad" aria-pressed="true">路邊停車格</button>
+      <button id="lvLot" aria-pressed="false">停車場</button>
+    </div>
+    <label class="f" for="lvCity">縣市</label>
+    <select id="lvCity"></select>
+    <button class="btn" id="lvGo" style="width:100%;margin-top:12px">用我的位置找空位</button>
+    <p class="note" id="lvStat"></p>
+    <ul class="plist" id="lvList" style="margin-top:6px"></ul>
+    <details class="add" id="lvSet">
+      <summary>中繼站設定</summary>
+      <label class="f" for="lvUrl">中繼站網址（放在 Vercel 時留空即可）</label>
+      <input type="url" id="lvUrl" placeholder="留空＝使用本網站的 /api/tdx">
+      <div class="row" style="margin-top:12px">
+        <button class="btn" id="lvSave">儲存</button>
+        <button class="btn ghost" id="lvTest">測試連線</button>
+      </div>
+      <pre class="diag" id="lvDiag" hidden></pre>
+    </details>
+  </div>
+
+  <div class="card" id="tnCard">
+    <h2 style="font-size:18px">臺南公有停車場</h2>
+    <p class="sub" style="margin-bottom:10px">312 處公有收費停車場的費率、車位與收費時間</p>
+    <div class="vin"><input type="text" id="tnQ" placeholder="搜尋名稱、路名，例如：海安路、成大"></div>
+    <div class="row" style="margin-top:10px">
+      <div><select id="tnD" aria-label="行政區"></select></div>
+      <div><select id="tnS" aria-label="排序"><option value="near">離我最近</option><option value="cheap">價格便宜優先</option><option value="big">車位多優先</option></select></div>
+    </div>
+    <div class="chips" id="tnF" style="margin:10px 0 4px"></div>
+    <p class="note" id="tnStat" style="margin:6px 0"></p>
+    <ul class="plist" id="tnList"></ul>
+    <button class="btn ghost" id="tnMore" style="width:100%;display:none">顯示更多</button>
+    <p class="note">資料來源：臺南市政府開放資料。費率以現場公告為準。</p>
+  </div>
+
+  <div class="card">
+    <h2 style="font-size:18px">開車常用</h2>
+    <p class="sub" style="margin-bottom:10px">一鍵找附近的加油、充電、洗車、廁所</p>
+    <div class="drive" id="drive"></div>
+  </div>
+
+  <div class="card">
+    <h2 style="font-size:18px">到目的地附近找</h2>
+    <label class="f" for="dest">目的地（地址、地標或店名）</label>
+    <input type="text" id="dest" placeholder="例如：台南火車站、花園夜市">
+    <label class="f">收費與條件</label>
+    <div class="chips" id="filters"></div>
+    <a class="btn" id="goDest" href="#" target="_blank" rel="noopener">在目的地附近找停車</a>
+    <p class="note" id="destHint">會搜尋：停車場</p>
+  </div>
+
+  <div class="card">
+    <h2 style="font-size:18px">常用地點</h2>
+    <p class="sub" style="margin-bottom:8px">公司、家裡、常去的地方，一鍵找停車或美食</p>
+    <ul class="plist" id="places"></ul>
+    <details class="add" id="plAdd">
+      <summary>＋ 新增常用地點</summary>
+      <label class="f" for="plName">名稱</label>
+      <input type="text" id="plName" placeholder="例如：公司、阿嬤家、花園夜市">
+      <label class="f" for="plAddr">地址或地標</label>
+      <input type="text" id="plAddr" placeholder="例如：台南市安南區工業一路">
+      <button class="btn" id="plSave" style="width:100%;margin-top:12px">儲存地點</button>
+    </details>
+  </div>
+</section>
+
+<style>
+.quick.food .qk.main{background:var(--red);border-color:var(--red)}
+.quick.food .qk.main span{color:#ffe1dc}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+</style>
+<section id="food" class="view">
+  <h2>美食導航</h2>
+  <p class="sub">附近的小吃、餐廳，點了直接用地圖 App 導航</p>
+  <div class="quick food" id="fquick"></div>
+
+  <div class="card" style="margin-top:14px">
+    <h2 style="font-size:18px">指定店家或地區</h2>
+    <label class="f" for="fName">店名、小吃名稱或地區</label>
+    <input type="text" id="fName" placeholder="例如：阿堂鹹粥、牛肉湯、安平">
+    <label class="f">條件</label>
+    <div class="chips" id="ffilters"></div>
+    <div class="row2">
+      <a class="btn" id="fGo" href="#" target="_blank" rel="noopener">搜尋／導航</a>
+      <a class="btn ghost" id="fPark" href="#" target="_blank" rel="noopener">找它附近停車</a>
+    </div>
+    <p class="note" id="fHint"></p>
+    <button class="btn ghost" id="fToFav" style="width:100%;margin-top:10px">把這家加入收藏</button>
+  </div>
+
+  <div class="card" id="favCard">
+    <h2 style="font-size:18px">我的美食收藏</h2>
+    <p class="sub" style="margin-bottom:8px">吃過覺得讚的店記下來，下次一鍵導航</p>
+    <div class="chips" id="favSort" style="margin-top:0">
+      <button class="chip" data-s="star" aria-pressed="true">依星等</button>
+      <button class="chip" data-s="new" aria-pressed="false">最新加入</button>
+    </div>
+    <input type="text" id="favQ" placeholder="搜尋收藏（店名、地點、備註）" style="margin-bottom:10px">
+    <ul class="plist" id="favs"></ul>
+    <details class="add" id="favAdd">
+      <summary id="favSum">＋ 新增收藏</summary>
+      <label class="f" for="fvName">店名</label>
+      <input type="text" id="fvName" placeholder="例如：阿村牛肉湯">
+      <label class="f" for="fvAddr">地點（選填，同名店多時建議填）</label>
+      <input type="text" id="fvAddr" placeholder="例如：台南中西區">
+      <label class="f">評分</label>
+      <div class="stars" id="fvStars" role="radiogroup" aria-label="評分"></div>
+      <label class="f" for="fvMemo">備註</label>
+      <input type="text" id="fvMemo" placeholder="例如：必點牛肉湯加飯、週二公休">
+      <div class="row" style="margin-top:12px">
+        <button class="btn" id="fvSave">儲存收藏</button>
+        <button class="btn ghost" id="fvCancel" style="display:none">取消編輯</button>
+      </div>
+    </details>
+  </div>
+</section>
+
+<style>
+.spot{background:var(--road);color:#fff;border-radius:16px;padding:16px;margin-bottom:14px;border-left:8px solid var(--yel)}
+.spot .t{font-size:13px;color:#c9d0d6}
+.spot .p{font-size:22px;font-weight:900;line-height:1.25;margin:4px 0;overflow-wrap:anywhere}
+.spot img{width:100%;max-height:260px;object-fit:cover;border-radius:12px;margin:8px 0}
+.spot .meta{font-size:15px;color:#e5e9ec}
+.hist{list-style:none;padding:0;margin:0}
+.hist li{padding:10px 0;border-top:1px solid var(--line);font-size:14px}
+.hist li:first-child{border-top:0}
+.photoBtn{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:12px;border:1.5px dashed var(--line);color:var(--mute);cursor:pointer}
+.empty{text-align:center;color:var(--mute);padding:8px 0}
+</style>
+<section id="spot" class="view">
+  <h2>我停在哪</h2>
+  <p class="sub">停好車記一下，回來時一鍵導航</p>
+  <div id="spotNow"></div>
+  <div class="card">
+    <h2 style="font-size:18px" id="spotFormTitle">記下停車位置</h2>
+    <label class="f" for="sPlace">地點（地址、路名，或貼上 Google 地圖分享連結）</label>
+    <input type="text" id="sPlace" placeholder="例如：安和路一段 / maps.app.goo.gl/...">
+    <div class="row">
+      <div><label class="f" for="sFloor">樓層</label><input type="text" id="sFloor" placeholder="B2"></div>
+      <div><label class="f" for="sNo">格號／柱號</label><input type="text" id="sNo" placeholder="A-35"></div>
+    </div>
+    <label class="f" for="sMemo">備註</label>
+    <input type="text" id="sMemo" placeholder="例如：電梯旁、第二個入口">
+    <label class="f">照片（選填）</label>
+    <label class="photoBtn" for="sPhoto" id="photoLbl">拍照或選一張照片</label>
+    <input type="file" id="sPhoto" accept="image/*" capture="environment" hidden>
+    <img id="sPrev" alt="" style="display:none;width:100%;border-radius:12px;margin-top:8px">
+    <button class="btn" id="sSave" style="width:100%;margin-top:14px">記住這個車位</button>
+    <p class="note">小技巧：在 Google 地圖長按你的位置 → 分享 → 複製連結，貼到「地點」最準。</p>
+  </div>
+  <div class="card"><h2 style="font-size:18px">最近停過</h2><ul class="hist" id="hist"></ul></div>
+</section>
+
+<style>
+.clock{display:grid;place-items:center;margin:6px 0 14px}
+.ring{position:relative;width:min(240px,70vw);aspect-ratio:1}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .in{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.ring .big{font-size:clamp(36px,11vw,48px);font-weight:900;line-height:1;font-variant-numeric:tabular-nums}
+.ring .sm{font-size:14px;color:var(--mute);margin-top:6px;white-space:nowrap}
+.presets{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.presets button{min-height:48px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);font-weight:700}
+.alarm{display:none;background:var(--red);color:#fff;border-radius:16px;padding:16px;margin-bottom:14px;font-weight:700}
+.alarm.on{display:block;animation:pulse 1s ease-in-out infinite alternate}
+@keyframes pulse{to{opacity:.75}}
+</style>
+<section id="timer" class="view">
+  <h2>停車計時</h2>
+  <p class="sub">停路邊停車格、限時停車，快到時間會響鈴提醒</p>
+  <div class="alarm" id="alarm"></div>
+  <div class="card">
+    <div class="clock"><div class="ring">
+      <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="none" stroke="var(--line)" stroke-width="8"/><circle id="arc" cx="50" cy="50" r="44" fill="none" stroke="var(--blue)" stroke-width="8" stroke-linecap="round" stroke-dasharray="276.5" stroke-dashoffset="0"/></svg>
+      <div class="in"><div class="big" id="tLeft">--:--</div><div class="sm" id="tEnd">尚未開始</div></div>
+    </div></div>
+    <div class="row" style="margin-top:10px">
+      <div><label class="f" for="tMin">停車時間</label><select id="tMin"><option value="15">15 分鐘</option><option value="30">30 分鐘</option><option value="45">45 分鐘</option><option value="60" selected>1 小時</option><option value="90">1 小時 30 分</option><option value="120">2 小時</option><option value="150">2 小時 30 分</option><option value="180">3 小時</option><option value="240">4 小時</option><option value="300">5 小時</option><option value="360">6 小時</option><option value="480">8 小時</option><option value="600">10 小時</option><option value="720">12 小時</option><option value="1440">24 小時</option></select></div>
+      <div><label class="f" for="tWarn">提前提醒</label><select id="tWarn"><option value="5">5 分鐘前</option><option value="10" selected>10 分鐘前</option><option value="15">15 分鐘前</option><option value="0">時間到才響</option></select></div>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <button class="btn" id="tStart">開始計時</button>
+      <button class="btn ghost" id="tStop">停止</button>
+    </div>
+    <p class="note">此頁面要開著才會響鈴。重要的停車，建議同時在手機設一個提醒。</p>
+  </div>
+</section>
+
+<style>
+.cities{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.cities a{display:grid;place-items:center;min-height:48px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none;font-weight:500;font-size:15px}
+</style>
+<section id="fee" class="view">
+  <h2>路邊停車費</h2>
+  <p class="sub">選縣市，搜尋該縣市的停車費查詢與繳費管道</p>
+  <div class="cities" id="cities"></div>
+  <p class="note">費率與收費時段各縣市、各路段不同，以路邊告示牌與停車單為準。</p>
+</section>
+
+</main>
+
+<style>
+.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+.tabs button{min-height:64px;padding:0 2px;border:0;background:transparent;font-size:13px;white-space:nowrap;font-weight:500;color:var(--mute);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.tabs svg{width:24px;height:24px}
+.tabs button[aria-current=page]{color:var(--blue);font-weight:700}
+:root .tabs button[aria-current=page]{color:light-dark(var(--blue),#8fb8ff)}
+</style>
+<style>
+.wm{position:fixed;right:14px;bottom:calc(92px + env(safe-area-inset-bottom));z-index:4;pointer-events:none;font-size:13px;font-weight:700;letter-spacing:.5px;color:light-dark(rgba(90,62,224,.55),rgba(200,184,255,.55));text-shadow:0 1px 2px light-dark(rgba(255,255,255,.8),rgba(0,0,0,.6));white-space:nowrap}
+</style>
+<div class="wm" aria-hidden="true">CL製作 V1.0</div>
+<nav class="tabs" aria-label="功能">
+  <button data-v="find" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>找車位</button>
+  <button data-v="food"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 3v8a2 2 0 0 0 2 2v8M5 3v5M9 3v5M17 3c-2 0-3 3-3 6s1 4 3 4v8"/></svg>美食</button>
+  <button data-v="spot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>我停在哪</button>
+  <button data-v="timer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>計時</button>
+  <button data-v="fee"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18"/></svg>停車費</button>
+</nav>
+
+<style>
+.seg2{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:4px;border-radius:14px;background:var(--bg)}
+.seg2 button{min-height:44px;border:0;border-radius:11px;background:transparent;font-weight:700;color:var(--mute)}
+.seg2 button[aria-pressed=true]{background:linear-gradient(135deg,#00b894,#00c2e0);color:#fff}
+.badge{display:inline-block;min-width:64px;text-align:center;padding:4px 10px;border-radius:999px;font-weight:900;font-size:15px;color:#fff;white-space:nowrap}
+.b-ok{background:#00b46e}.b-few{background:#ff9f00}.b-full{background:#e5372b}.b-na{background:#8a929a}
+.diag{white-space:pre-wrap;font-size:12px;background:var(--bg);padding:10px;border-radius:12px;margin:10px 0 0;max-height:240px;overflow:auto}
+.lvMeta{font-size:13px;color:var(--mute)}
+</style>
+
+<style>
+.drive{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.drive a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:76px;border-radius:16px;color:#fff;text-decoration:none;font-weight:700;font-size:14px;box-shadow:0 4px 10px rgba(0,0,0,.12)}
+.drive svg{width:26px;height:26px}
+.drive a:nth-child(1){background:linear-gradient(135deg,#ff3d7f,#ff7a59)}
+.drive a:nth-child(2){background:linear-gradient(135deg,#00b894,#00c2e0)}
+.drive a:nth-child(3){background:linear-gradient(135deg,#2f6bff,#7b5cff)}
+.drive a:nth-child(4){background:linear-gradient(135deg,#ff8a00,#ffc400)}
+.line{background:#06c755!important;color:#fff!important}
+.sdel{display:block;width:100%;min-height:44px;margin-top:8px;border:0;background:transparent;color:#ffd0dc;font-weight:700;font-size:15px;text-decoration:underline}
+#hist .acts{display:flex;gap:6px;margin-top:6px}#hist .acts a,#hist .acts button{display:inline-flex;align-items:center;min-height:40px;padding:6px 12px;border-radius:12px;font-size:14px;font-weight:700;text-decoration:none;border:0;color:#fff}#hist .ax{background:transparent;color:var(--mute);border:1.5px solid var(--line)}#hist .clr{min-height:44px;padding:8px 18px;border-radius:12px;font-size:14px;font-weight:700}
+.sline{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:16px;background:#06c755;color:#fff;font-weight:700;text-decoration:none;margin-top:8px}
+</style>
+
+<style>
+.plist{list-style:none;padding:0;margin:0 0 10px}
+.plist li{padding:12px 0;border-top:1px solid var(--line)}
+.plist li:first-child{border-top:0}
+.plist .nm{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.plist .nm b{font-size:17px;overflow-wrap:anywhere}
+.plist .ad{font-size:13px;color:var(--mute);overflow-wrap:anywhere}
+.plist .acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.plist .acts a,.plist .acts button{display:inline-flex;align-items:center;min-height:40px;padding:6px 12px;border-radius:12px;font-size:14px;font-weight:700;text-decoration:none;border:0;color:#fff}
+.a1{background:linear-gradient(135deg,#2f6bff,#7b5cff)}.a2{background:linear-gradient(135deg,#ff3d7f,#ff8a00)}.a3{background:linear-gradient(135deg,#00b894,#00c2e0)}
+.plist .acts .ax{background:transparent;color:var(--mute);border:1.5px solid var(--line)}
+.plist .st{color:#ffb400;white-space:nowrap;font-size:15px;letter-spacing:1px}
+.add summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700;color:light-dark(#5a3ee0,#c8b8ff)}
+.stars{display:flex;gap:4px}
+.stars button{width:48px;height:48px;border:0;background:transparent;font-size:32px;line-height:1;color:var(--line);padding:0}
+.stars button.on{color:#ffb400}
+</style>
+
+
+<style>
+/* 繽紛版主題：彩虹漸層、糖果色卡片、會發光的 P 牌 */
+:root{--blue:#2f6bff;--red:#ff3d7f;--yel:#ffd400;--g1:linear-gradient(135deg,#ff3d7f,#ff8a00);--g2:linear-gradient(135deg,#7b5cff,#2f6bff)}
+body{background:
+  radial-gradient(600px 400px at 0% 20%,light-dark(#ffe1ef,#3a1640) 0,transparent 70%),
+  radial-gradient(500px 400px at 100% 45%,light-dark(#dff6ff,#0f2f4d) 0,transparent 70%),
+  radial-gradient(600px 500px at 30% 100%,light-dark(#fff4cc,#3b2a0a) 0,transparent 70%),
+  var(--bg);background-attachment:fixed}
+.top{background:linear-gradient(120deg,#ff3d7f,#ff8a00,#ffd400,#00c2a8,#2f6bff,#7b5cff,#ff3d7f);background-size:400% 400%;animation:flow 14s ease infinite;padding-bottom:30px;border-radius:0 0 28px 28px;box-shadow:0 10px 30px rgba(255,61,127,.25)}
+@keyframes flow{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+.top::after{bottom:10px;height:6px;opacity:.6;border-radius:3px}
+.brand h1{text-shadow:0 3px 0 rgba(0,0,0,.18);font-size:clamp(24px,7.4vw,34px);white-space:nowrap}
+.brand p{color:#fff;opacity:.92;font-weight:500}
+.psign{position:relative;overflow:hidden;background:linear-gradient(160deg,#4d86ff,#1a3fd1);border-radius:18px;box-shadow:0 8px 0 rgba(0,0,0,.2),0 0 24px rgba(255,255,255,.55)}
+.psign::after{content:"";position:absolute;top:-40%;left:-60%;width:40%;height:180%;background:rgba(255,255,255,.55);transform:rotate(25deg);animation:shine 3.2s ease-in-out infinite}
+@keyframes shine{0%,60%{left:-60%}100%{left:140%}}
+.seg{background:rgba(255,255,255,.22);backdrop-filter:blur(6px)}
+.seg button[aria-pressed=true]{background:#fff;color:#ff3d7f;box-shadow:0 4px 12px rgba(0,0,0,.15)}
+h2{background:linear-gradient(90deg,#ff3d7f,#ff8a00 45%,#7b5cff);-webkit-background-clip:text;background-clip:text;color:transparent;width:fit-content}
+.card{border:0;border-radius:22px;box-shadow:0 8px 24px light-dark(rgba(123,92,255,.14),rgba(0,0,0,.4))}
+.btn{background:var(--g1);border-radius:16px;box-shadow:0 6px 16px rgba(255,61,127,.35);transition:transform .15s}
+.btn:active{transform:scale(.96)}
+.btn.ghost{background:var(--card);box-shadow:none;border:2px solid #7b5cff;color:light-dark(#5a3ee0,#c8b8ff)}
+.qk{border:0;border-radius:20px;color:#fff;box-shadow:0 8px 18px rgba(0,0,0,.14);transition:transform .2s;position:relative;overflow:hidden}
+.qk::after{content:"";position:absolute;right:-18px;bottom:-18px;width:70px;height:70px;border-radius:50%;background:rgba(255,255,255,.18)}
+.qk:active{transform:scale(.95)}
+.qk b{font-size:18px;text-shadow:0 2px 0 rgba(0,0,0,.12)}.qk span{color:rgba(255,255,255,.9)}
+.qk:nth-child(6n+1){background:linear-gradient(135deg,#2f6bff,#7b5cff)}
+.qk:nth-child(6n+2){background:linear-gradient(135deg,#ff3d7f,#ff7a59)}
+.qk:nth-child(6n+3){background:linear-gradient(135deg,#00b894,#00c2e0)}
+.qk:nth-child(6n+4){background:linear-gradient(135deg,#ff8a00,#ffc400)}
+.qk:nth-child(6n+5){background:linear-gradient(135deg,#a24bff,#ff4fd8)}
+.qk:nth-child(6n){background:linear-gradient(135deg,#0fb5ff,#2fe0a8)}
+.qk.main,.quick.food .qk.main{background:linear-gradient(120deg,#ff3d7f,#ff8a00,#ffd400);background-size:200% 200%;animation:flow 8s ease infinite;border:0}
+.qk.main span,.quick.food .qk.main span{color:#fff}
+.chip{border-width:2px;font-weight:500}
+.chip[aria-pressed=true],:root[data-theme=dark] .chip[aria-pressed=true]{background:var(--g2);border-color:transparent;color:#fff}
+.spot{background:linear-gradient(140deg,#2a1b5e,#3b2a8a 55%,#ff3d7f);border-left:0;border-radius:22px;box-shadow:0 10px 26px rgba(123,92,255,.35)}
+.presets button{border-radius:16px}
+.alarm{background:var(--g1);border-radius:20px}
+.cities a{border:0;color:#fff;font-weight:700;border-radius:16px;box-shadow:0 4px 10px rgba(0,0,0,.12)}
+.cities a:nth-child(5n+1){background:linear-gradient(135deg,#ff3d7f,#ff7a59)}
+.cities a:nth-child(5n+2){background:linear-gradient(135deg,#ff8a00,#ffb300)}
+.cities a:nth-child(5n+3){background:linear-gradient(135deg,#00b894,#00c2e0)}
+.cities a:nth-child(5n+4){background:linear-gradient(135deg,#2f6bff,#7b5cff)}
+.cities a:nth-child(5n){background:linear-gradient(135deg,#a24bff,#ff4fd8)}
+.photoBtn{border:2px dashed #7b5cff;border-radius:16px;color:light-dark(#5a3ee0,#c8b8ff)}
+input[type=text],input[type=number],select{border-radius:14px;border-width:2px}
+input:focus,select:focus,input:focus-visible,select:focus-visible{outline:none;border-color:#7b5cff;box-shadow:0 0 0 4px rgba(123,92,255,.28)}
+.tabs{left:10px;right:10px;bottom:10px;border:0;border-radius:24px;box-shadow:0 8px 28px rgba(0,0,0,.18);padding:6px;padding-bottom:calc(6px + env(safe-area-inset-bottom))}
+.tabs button{min-height:58px;border-radius:18px}
+.tabs button[aria-current=page],:root .tabs button[aria-current=page]{background:var(--g1);color:#fff}
+body{padding-bottom:100px}
+</style>
+
+<script type="application/json" id="tnlots">[{"n":"Times臺南一中體育館停車場","a":"臺南市東區東寧路臺南一中體育館B1（東寧段70地號）","d":"東區","t":"0800-888-924","b":0,"c":47,"m":0,"e":0,"h":"24小時","f":"30/半小時","la":22.992427,"lo":120.218649},{"n":"臺南市美術館1館停車場","a":"臺南市中西區臺南市中西區南門路37號B1","d":"中西區","t":"06-221-8881#2920","b":0,"c":26,"m":55,"e":0,"h":"10點~22點","f":"汽車：30(平日)；40(假日) 機車：10/次(平日)；20/次(假日)","la":22.991116,"lo":120.205721},{"n":"永科停一停車場","a":"臺南市永康區永科環路397號（王行段9地號）","d":"永康區","t":"06-2026605","b":0,"c":67,"m":22,"e":0,"h":"24小時","f":"小型車：50/時；月租：3000 機車：30/次 其他月租或優惠依現場公告為主","la":23.044417,"lo":120.276359},{"n":"永科停二停車場","a":"臺南市永康區永科環路300號（王行段37地號）","d":"永康區","t":"06-2026605","b":0,"c":24,"m":52,"e":0,"h":"24小時","f":"小型車：50/時；月租：3000 機車：機車：30/次 其他月租或優惠依現場公告為主","la":23.047012,"lo":120.278892},{"n":"永科停三停車場","a":"臺南市永康區永科一路19號（王行段110地號）","d":"永康區","t":"06-2026605","b":0,"c":61,"m":43,"e":0,"h":"24小時","f":"小型車：50/時；月租：3000 機車：機車：30/次 其他月租或優惠依現場公告為主","la":23.044259,"lo":120.28146},{"n":"永科停四停車場","a":"臺南市永康區永科環路309號（王行段93地號）","d":"永康區","t":"06-2026605","b":0,"c":68,"m":39,"e":0,"h":"24小時","f":"小型車：50/時；月租：3000 機車：機車：30/次 其他月租或優惠依現場公告為主","la":23.039709,"lo":120.274967},{"n":"永科停五停車場","a":"臺南市永康區永科三路77號（王行段116地號）","d":"永康區","t":"06-2026605","b":0,"c":65,"m":57,"e":0,"h":"24小時","f":"小型車：50/時；月租：3000 機車：機車：30/次 其他月租或優惠依現場公告為主","la":23.041269,"lo":120.277649},{"n":"永科停六停車場","a":"臺南市永康區永科環路199號（王行段209地號）","d":"永康區","t":"06-2026605","b":0,"c":47,"m":18,"e":0,"h":"24小時","f":"小型車：50/時；月租：3000 機車：機車：30/次 其他月租或優惠依現場公告為主","la":23.036242,"lo":120.276078},{"n":"永科停七停車場","a":"臺南市永康區永科東路3號（王行段148地號）","d":"永康區","t":"06-2026605","b":0,"c":48,"m":42,"e":0,"h":"24小時","f":"小型車：50/時；月租：3000 機車：機車：30/次 其他月租或優惠依現場公告為主","la":23.037031,"lo":120.281624},{"n":"永科停八停車場","a":"臺南市永康區永科南路160號（王行段211地號）","d":"永康區","t":"06-2026605","b":0,"c":35,"m":43,"e":0,"h":"24小時","f":"小型車：50/時；月租：3000 機車：機車：30/次 其他月租或優惠依現場公告為主","la":23.03303,"lo":120.276858},{"n":"衛生福利部新營醫院附設停車場","a":"臺南市新營區信義街73號（民治段359地號部分）","d":"新營區","t":"06-6351131#2308","b":0,"c":83,"m":0,"e":0,"h":"24小時","f":"20/時","la":23.308266,"lo":120.313609},{"n":"新化區廣停二地下停車場","a":"臺南市新化區中正路498號B1~B3","d":"新化區","t":"06-5905599","b":0,"c":57,"m":0,"e":0,"h":"24小時","f":"50/次 月租：1800 其他月租或優惠依現場公告為主","la":23.038374,"lo":120.307532},{"n":"竑穗中醫安南第五停車場","a":"臺南市安南區長和路2段66號（和農段925地號部分）","d":"安南區","t":"0800-208333","b":0,"c":329,"m":0,"e":0,"h":"24小時","f":"30/時 月租：3000 其他月租或優惠依現場公告為主","la":23.067777,"lo":120.22333},{"n":"行政服務區地下停車場","a":"臺南市新市區南科三路22號B1(新科段108地號)","d":"新市區","t":"06-228-9846","b":0,"c":406,"m":444,"e":0,"h":"24小時","f":"前12小時免費，之後每小時20元，最後一小時未逾30分鐘者以10元計，身障免費","la":23.099237,"lo":120.283276},{"n":"奇美博物館停車場P1","a":"臺南市仁德區文華路二段62號(仁德區公園段227、227-1、227-2、228、229地號)","d":"仁德區","t":"06-266-0808","b":60,"c":91,"m":0,"e":0,"h":"24小時","f":"大客車平日80元當次最高200元；假日100元當次最高300元 汽車平日30元當次最高180元；假日40元當次最高240元","la":22.932772,"lo":120.221526},{"n":"奇美博物館停車場P2","a":"臺南市仁德區文華路二段62號(仁德區公園段227、227-1、227-2、228、229地號)","d":"仁德區","t":"06-266-0808","b":0,"c":197,"m":0,"e":0,"h":"24小時","f":"大客車平日80元當次最高200元；假日100元當次最高300元 汽車平日30元當次最高180元；假日40元當次最高240元","la":22.935441,"lo":120.221522},{"n":"奇美博物館停車場P3","a":"臺南市仁德區文華路二段62號(仁德區公園段227、227-1、227-2、228、229地號)","d":"仁德區","t":"06-266-0808","b":0,"c":68,"m":314,"e":0,"h":"24小時","f":"大客車平日80元當次最高200元；假日100元當次最高300元 汽車平日30元當次最高180元；假日40元當次最高240元 機車免費","la":22.936995,"lo":120.224893},{"n":"台南活水路樹谷園區停車場","a":"臺南市新市區活水路1號","d":"新市區","t":"06-5889955","b":0,"c":265,"m":32,"e":0,"h":"24小時","f":"小型車：30/時 月租：2000(不含六日及國定假日) 其他月租或優惠依現場公告為主","la":23.104468,"lo":120.261039},{"n":"城市車旅中醫安南停車場","a":"臺南市安南區長和路二段66號(長和段865、865-1、866地號)","d":"安南區","t":"0800-208333","b":0,"c":203,"m":100,"e":0,"h":"24小時","f":"40/時(爾後每增加半小時加收20元)，當日最高500元","la":23.064909,"lo":120.223868},{"n":"石門國民小學停車場","a":"臺南市安平區安平路700號","d":"安平區","t":"06-2223332-315","b":0,"c":7,"m":0,"e":0,"h":"24小時","f":"年租：25200/年","la":22.999595,"lo":120.166053},{"n":"山上花園水道博物館停車場","a":"臺南市山上區山上里16號（大新段334、456地號）","d":"山上區","t":"06-5781900","b":10,"c":124,"m":111,"e":0,"h":"24小時","f":"大客車50/時(當日最高1200元) 小型車30/時(當日最高720元) 機車免費","la":23.09643,"lo":120.360969},{"n":"台灣大車位台南中西民生路一段場","a":"臺南市中西區民生路一段42號旁(白金段683、684、697及699地號)","d":"中西區","t":"02-29633123","b":0,"c":12,"m":0,"e":0,"h":"24小時","f":"平日50/時(第2小時以半小時計)，平日最高250元 假日100/時(第2小時以半小時計)，假日最高990元","la":22.99326375429719,"lo":120.20369584608804},{"n":"台南樹谷生活科學館停車場","a":"臺南市新市區中心東路12號","d":"新市區","t":"06589-4800，06588-9955","b":0,"c":43,"m":0,"e":0,"h":"24小時","f":"30/時，平日最高120，假日最高720 月租：1500 其他月租或優惠依現場公告為主","la":23.10425326031461,"lo":120.26258613641212},{"n":"烏山頭水庫風景區停車場","a":"臺南市官田區烏山頭里八田路三段500號","d":"官田區","t":"06-6982103","b":20,"c":304,"m":8,"e":0,"h":"24小時","f":"大型車80、小型車50/次 機車20/次","la":23.208041,"lo":120.363745},{"n":"168停車聯盟-台南北門場停車場","a":"臺南市中西區北門路一段101號地下室","d":"中西區","t":"02-27546661","b":0,"c":40,"m":0,"e":0,"h":"","f":"平日30/時（當日最高150），假日50/時（當日最高250），農曆12月24日起至農曆元月5日（共12天）60元/時，全程以半小時計費 月租6000元","la":22.992245823643135,"lo":120.21147809133309},{"n":"佳里光復停車場","a":"臺南市佳里區和平街168號旁（佳里段1634-1、1635、1635-6、1635-7、1635-8地號）","d":"佳里區","t":"07-3388727","b":0,"c":49,"m":0,"e":0,"h":"24小時","f":"20/時，當日最高80 月租1500 其他月租或優惠依現場公告為主","la":23.162287,"lo":120.175454},{"n":"南部科學園區臺南園區第二期標準廠房附屬地下停車場","a":"臺南市新市區臺南市新市區南科三路17號等地下1樓（新科段135地號）","d":"新市區","t":"","b":0,"c":225,"m":0,"e":0,"h":"08:00-20:00","f":"臨時:20","la":23.09818004163367,"lo":120.2817494792387},{"n":"台南市立醫院停車場","a":"臺南市東區崇德路670號(竹篙厝段3783-3785、3786(部分)、3787-3788、3089(部分)、4084-1(部分)共8筆土地)","d":"東區","t":"0800-208333","b":0,"c":136,"m":54,"e":0,"h":"24小時","f":"20/時(前30分鐘免費，第2小時起半小時計收)；入場24小時最高320 機車：10/次","la":22.968224,"lo":120.227282},{"n":"和雲台南成功站停車場","a":"臺南市北區成功路22巷3號(大北門段873、874、875、876、877、878地號等6筆)","d":"北區","t":"0809-050-550","b":0,"c":84,"m":0,"e":0,"h":"24小時","f":"平日30(半小時計)，入場24小時最高300 假日40(半小時計)，入場24小時最高400 月租：3000 其他月租或優惠依現場公告為主","la":22.998750522663364,"lo":120.20895031076434},{"n":"臺南市農產運銷股份有限公司(新化場)","a":"臺南市新化區護東路335號","d":"新化區","t":"06-5905906#206","b":46,"c":314,"m":0,"e":0,"h":"24小時","f":"小型車20/時(前30分鐘免費)，當日最高200 月租：大車1500、小車500 其他月租或優惠依現場公告為主","la":23.034856,"lo":120.329445},{"n":"中榮里公有停車場","a":"臺南市安定區臺南市安定區中榮里許中營1之6號旁空地(中榮段218地號土地)","d":"安定區","t":"","b":0,"c":21,"m":0,"e":0,"h":"24小時","f":"臨停:30/時(未滿1小時以半小時15元收費)當日最高200元 其他月租或優惠依現場公告為主。","la":23.094753,"lo":120.239816},{"n":"統一精工成大會館停車場","a":"臺南市東區大學路2號B1至B3","d":"東區","t":"06-2011201","b":0,"c":269,"m":777,"e":0,"h":"24小時","f":"小型車60/時，當日最高1440 月租：6000 機車：30/次，500/月","la":22.996009,"lo":120.21895},{"n":"城市車旅台南高鐵一站停車場","a":"臺南市歸仁區歸仁七路至站區北站路段高鐵橋墩下空地(武東段69地號部分)","d":"歸仁區","t":"0800208333","b":0,"c":131,"m":0,"e":2,"h":"24小時","f":"60/時，當日最高240 月租：3000 其他月租或優惠依現場公告為主","la":22.926677,"lo":120.285406},{"n":"城市車旅永康興國站停車場","a":"臺南市永康區興國街226號旁空地(永仁段942、993(部分)地號等2筆)","d":"永康區","t":"0800-208333","b":0,"c":14,"m":0,"e":0,"h":"24小時","f":"20/時，當日最高120 月租：2400","la":23.005207,"lo":120.242685},{"n":"城市車旅台南高鐵二站停車場","a":"臺南市歸仁區歸仁五路至歸仁七路路段間高鐵橋墩下空地(武東段241地號部分)","d":"歸仁區","t":"0800208333","b":0,"c":180,"m":0,"e":3,"h":"24小時","f":"60/時，當日最高150 月租：2500 其他月租或優惠依現場公告為主","la":22.928505,"lo":120.284495},{"n":"高雄榮總臺南分院機車停車場","a":"臺南市東區新後甲段2052地號土地(高雄榮總台南分院對面空地)","d":"東區","t":"062200055#2506","b":0,"c":0,"m":78,"e":0,"h":"24小時","f":"10元/12小時，入場24小時最高20元","la":22.99807,"lo":120.239805},{"n":"詮營台南新建停車場","a":"臺南市南區新建路與新和東路西北側空地(鹽埕段3102-34、3102-142、3102-143地號)","d":"南區","t":"02-27935818","b":0,"c":65,"m":0,"e":1,"h":"24小時","f":"平日臨停每小時30元，當日最高上限100元 假日臨停每小時40元，當日最高上限200元 月租：2500 其他月租或優惠依現場公告為主","la":22.967619,"lo":120.185215},{"n":"臺南市永華國民運動中心停車場","a":"臺南市中西區中華西路二段30號(環河段2550地號部分土地)","d":"中西區","t":"06-2986111","b":0,"c":68,"m":0,"e":1,"h":"24小時","f":"20/時，當日最高480元 於3皇3家永華店消費滿200元折抵1小時，最高抵3小時","la":22.989705,"lo":120.188477},{"n":"鹽水觀光美食城停車場","a":"臺南市鹽水區康樂路56號(後厝段551、553地號部分土地)","d":"鹽水區","t":"0921-268-747","b":0,"c":18,"m":0,"e":0,"h":"24小時","f":"20元/時，每日最高240元","la":23.319001,"lo":120.268872},{"n":"城市車旅成大勝利站停車場","a":"臺南市東區東寧路15巷20號對面(東寧段475地號部分土地)","d":"東區","t":"0800-208-333","b":0,"c":88,"m":0,"e":2,"h":"24小時","f":"60/時，當日最高200 月租：3000 其他月租或優惠依現場公告為主","la":22.993093,"lo":120.221047},{"n":"國立成功大學醫學院附設醫院停車場","a":"臺南市北區小東路35號B1至B3","d":"北區","t":"06-235-3535#4994","b":0,"c":452,"m":482,"e":0,"h":"24小時","f":"第1、2小時20/時，第3小時起40/時(以半小時計)，當日最高400元 週六8時至週日24時20時；身障優惠前4小時免費，第5小時起20/時 機車：20/次、身障特製機車當日免收1次","la":23.002147,"lo":120.217279},{"n":"臺南園區第一座立體停車場","a":"臺南市新市區南科二路10號(新科段138地號)","d":"新市區","t":"(02)2246-2098","b":0,"c":353,"m":74,"e":8,"h":"24小時","f":"小型車：前12小時免費，20/時(以半小時計)，入場24小時上限240元，超過24小時以每小時20元計 (辦理公務或其他須要經南科管理局同意者免費) 機車:前12小時免費，超過12小時起，每次每日10元","la":23.096303,"lo":120.284737},{"n":"城市車旅安平古堡站停車場","a":"臺南市安平區安平路185號(漁港段85地號部分土地)","d":"安平區","t":"0800-208333","b":0,"c":90,"m":0,"e":0,"h":"24小時","f":"小型車40/時(第2小時起半小時計)，當日最高250 月租：小型車2200 其他月租或優惠依現場公告為主","la":22.999981,"lo":120.160122},{"n":"臺南市美術館2館停車場","a":"臺南市中西區忠義路二段1號B1、B2(檨仔林段876、877、878、880、882、883地號)","d":"中西區","t":"06-221-8881#2920","b":0,"c":580,"m":151,"e":12,"h":"24小時","f":"汽車：30/時(平日)，當日最高720元 　　　40/時(假日)，當日最高960元 (持身障識別證者前4小時免費) 小型車月租：3000 機車：10/次(平日)、20/次(假日)，月租300元 (持身障識別證者免費) 其他月租或優惠依現場公告為主","la":22.989912,"lo":120.200892},{"n":"大學路地下停車場","a":"臺南市東區大學路1號B1、B2(東寧段53地號土地)","d":"東區","t":"06209-6898","b":0,"c":129,"m":0,"e":3,"h":"24小時","f":"汽車：30/時，當日最高240元 月租：一般2400，成大教職員及成大醫院員工1，200元 其他月租或優惠依現場公告為主","la":22.996742,"lo":120.221778},{"n":"化石館停車場","a":"臺南市左鎮區榮和里61-23號對面空地（菜寮段381-16、381-28地號）","d":"左鎮區","t":"0952-465905","b":0,"c":26,"m":0,"e":0,"h":"24小時","f":"40/時(以半小時計)，當日最高960元","la":23.064055,"lo":120.388958},{"n":"白河里停四停車場","a":"臺南市白河區新起街4號旁空地(中興段1372-5、1371、1363-12、1375、1380(部分)地號等5筆土地)","d":"白河區","t":"0918-922963","b":0,"c":43,"m":0,"e":1,"h":"24小時","f":"20/時，當日上限480元","la":23.347996,"lo":120.416383},{"n":"國立臺灣歷史博物館遊客停車場","a":"臺南市安南區長和路1段250號（和館段48地號部份）","d":"安南區","t":"02-8919-3669","b":30,"c":220,"m":116,"e":5,"h":"24小時","f":"50/次(小型車)、身障半價 150/次(大型車) 機車免費","la":23.059159,"lo":120.231883},{"n":"城市車旅成大東寧站停車場","a":"臺南市東區東寧路83巷66號B1樓(部份)、B2樓","d":"東區","t":"02-2246-2098","b":0,"c":122,"m":0,"e":3,"h":"24小時","f":"30/時，當日最高240元，入場緩衝30分 月租：2400(其他月租或優惠依現場公告為主) 充電樁：慢充(7kw)每度10元","la":22.99275,"lo":120.222636},{"n":"南商府緯站停車場","a":"臺南市中西區府緯街58號旁空地","d":"中西區","t":"02-22462098","b":0,"c":19,"m":0,"e":0,"h":"24小時","f":"入場緩衝5分鐘，一般時段（8時至19時59分）30元/時，優惠時段（20時至7時59分）15元/時，當日最高240元","la":22.983919,"lo":120.198559},{"n":"高雄榮總臺南分院停車場","a":"臺南市永康區復興路427號(永中段479(部分)、479-2(部分)、480(部分)、481(部分)、482、483、484地號等7筆)","d":"永康區","t":"06-3125101","b":0,"c":180,"m":147,"e":4,"h":"24小時","f":"小型車：前30分鐘免費。 1.一般:前31分-3小時內每小時20元，第3小時以上，每30分鐘(含)加收15元，入場24H最高240元。 2.身障優惠：前4小時免費，4小時以上半價計收，入場24H最高120元 3.住院病患及其看護家屬：向護理站領取「住院病人汽車優惠停車券」並貼上病歷貼條，由護理長簽證，每日最高收費100元 充電樁：慢充(7kw)每度9元 機車：1.一般：每12小時10元，入場24小時最高20元。2.身障免費","la":22.99775,"lo":120.240544},{"n":"衛生福利部臺南醫院收費停車場","a":"臺南市中西區中山路125號","d":"中西區","t":"0975-115609","b":0,"c":337,"m":352,"e":8,"h":"24小時","f":"入場緩衝20分鐘， 小型車： 1.一般民眾60/時(以半小時計)，入場24H最高600元， 2.就診民眾前5小時20/時，逾5小時以60元/時計費，入場24h最高400元，超過24h以每小時60元計費。 3.充電費：慢充(7kw)每度8元。 機車： 每次20元(以入場12小時計)，入場24小時最高40元","la":22.995382923158886,"lo":120.20915866167124},{"n":"嘟嘟房高鐵台南站停車場","a":"臺南市歸仁區歸仁大道100號（武東段68、68-1、69地號）","d":"歸仁區","t":"02-2655-0818","b":0,"c":647,"m":441,"e":12,"h":"24小時","f":"入場緩衝30分鐘，小型車：60/時，當日當次最高300元，月租：4000元 機車：10元/時，當日最高100元，1200元/月 (其他月租或優惠依現場公告為主) 充電樁：慢充(11kw、15.4kw)每度8.3元；快充(180kw)每度13.5元，未滿1原以四捨五入計","la":22.924432871982617,"lo":120.28599753085813},{"n":"台南新化分院停車場","a":"臺南市新化區那拔里牧場72號","d":"新化區","t":"0911-716183","b":0,"c":71,"m":97,"e":2,"h":"24小時","f":"小型車：入場緩衝15分鐘，身障當次免費， 一般民眾30/時(以半小時計)，當日最高180元 就醫民眾20/時(以半小時計)，當日最高120元 機車：入場緩衝15分鐘，20/次(隔日另計) 充電樁：慢充(7KW)每度10元","la":23.063123,"lo":120.335708},{"n":"新營停六停車場","a":"臺南市新營區新營火車站前站西側機車","d":"新營區","t":"0800-779-979","b":0,"c":0,"m":230,"e":0,"h":"24小時","f":"入場緩衝10分鐘，30元/次","la":23.306366,"lo":120.322873},{"n":"台南紫楝路樹谷園區停車場","a":"臺南市新市區紫楝路15號旁空地(新晶段69-1地號土地)","d":"新市區","t":"06-588-9955","b":0,"c":149,"m":0,"e":3,"h":"24小時","f":"入場緩衝時間30分鐘，20/時，當日最高100(隔日另計) 月租：1200元(其他月租或優惠依現場公告為主) 充電樁：慢充（7kW）每分鐘0.88元（未滿1元，以1元計）","la":23.101918,"lo":120.26746},{"n":"奇美博物館文賢停車場P4","a":"臺南市仁德區文賢路一段1511號空地(公園段230~234地號等5筆土地)","d":"仁德區","t":"06-266-0800","b":0,"c":737,"m":219,"e":0,"h":"24小時","f":"入場緩衝10分鐘， 平日：小型車30/時(第2小時起以半小時計)，當日當次最高180 假日：小型車40/時(第2小時起以半小時計)，當日當次最高240 持身障識別證者免費","la":22.93635,"lo":120.228889},{"n":"虎頭埤風景區附設停車場","a":"臺南市新化區中興路42巷36號(王公廟小段1090-11(部分)、1090-12(部分)、礁坑子段589-174(部分)地號等3筆)","d":"新化區","t":"06-5901325","b":1,"c":43,"m":2,"e":1,"h":"24小時","f":"大型車每次100元、小型車每次50元 機車每次30元、腳踏車每次10元 充電樁：慢充（7kW）每分鐘1元（未滿1元，以1元計）","la":23.027131,"lo":120.336215},{"n":"臺南市立棒球場北側路外停車場","a":"臺南市南區健康路1段市立棒球場北側","d":"南區","t":"","b":0,"c":22,"m":0,"e":2,"h":"08:00-20:00","f":"20元/時","la":22.981203,"lo":120.205877},{"n":"市立圖書館廣場停車場","a":"臺南市北區公園路市立圖書館前","d":"北區","t":"2138172","b":0,"c":60,"m":0,"e":0,"h":"08:00-20:00","f":"20元/時","la":23.004306,"lo":120.211019},{"n":"國雲科技股份有限公司仁德立體停車場","a":"臺南市仁德區正義一街41號（正義段689地號土地）","d":"仁德區","t":"0800-779-979","b":0,"c":212,"m":15,"e":0,"h":"24小時","f":"臨停:第1小時20元，之後每半小時加收10元，當日最高收費480元 月租:每月3000元","la":22.972604,"lo":120.253466},{"n":"武當路路邊停車格","a":"臺南市歸仁區武當路(歸仁十路至歸仁十二路)","d":"歸仁區","t":"","b":0,"c":43,"m":0,"e":0,"h":"08:00-20:00","f":"每半小時20元(前30分鐘免費)，無收費上限。","la":22.92394,"lo":120.284304},{"n":"停2路外停車場(南側)","a":"臺南市安平區建平16街近中華西路南側","d":"安平區","t":"2138172","b":0,"c":74,"m":0,"e":0,"h":"08:00-20:00","f":"20元/時","la":22.996565,"lo":120.185636},{"n":"停2路外停車場(北側)","a":"臺南市安平區建平16街近中華西路(北側)","d":"安平區","t":"2138172","b":0,"c":92,"m":0,"e":4,"h":"08:00-20:00","f":"20元/時","la":22.996775,"lo":120.18568},{"n":"體育之心路外停車場","a":"臺南市南區南門路市立體育場西側","d":"南區","t":"","b":0,"c":117,"m":250,"e":0,"h":"08:00-20:00","f":"汽車：20元/時 機車：免費","la":22.97837,"lo":120.204934},{"n":"億載停車場","a":"臺南市安平區永華路2段與光州路路口西南側","d":"安平區","t":"06-2087743","b":0,"c":90,"m":0,"e":2,"h":"08:00-20:00","f":"汽車臨停：20元/時 汽車月租：3000元/月","la":22.991168,"lo":120.159479},{"n":"大豐公園停車場","a":"臺南市北區和緯路與武聖路交叉口","d":"北區","t":"2138172","b":0,"c":19,"m":0,"e":2,"h":"08:00-20:00","f":"20元/時","la":23.0074151,"lo":120.1874729},{"n":"大興公園停車場","a":"臺南市北區大興街(好市多正後方)","d":"北區","t":"2138172","b":0,"c":160,"m":0,"e":4,"h":"08:00-20:00","f":"20元/時","la":23.0117569,"lo":120.1928463},{"n":"巴克禮紀念公園停車場","a":"臺南市東區中華東路3段之巴克禮紀念公園內","d":"東區","t":"2138172","b":0,"c":22,"m":20,"e":0,"h":"08:00-20:00","f":"20元/時","la":22.972059,"lo":120.223301},{"n":"龍山里臨時停車場(第二區)","a":"臺南市東區府東街21巷","d":"東區","t":"2138172","b":0,"c":43,"m":37,"e":4,"h":"08:00-20:00","f":"20元/時；機車免費","la":22.984633,"lo":120.219869},{"n":"府前路停18停車場","a":"臺南市中西區府前路國立生活美學館側","d":"中西區","t":"2138172","b":0,"c":60,"m":22,"e":0,"h":"08:00-20:00","f":"汽車：20元/時 機車：免費","la":22.992163,"lo":120.188954},{"n":"南門路237巷停車場","a":"臺南市中西區南門路237巷3號右側1061110收費","d":"中西區","t":"2138172","b":0,"c":7,"m":0,"e":0,"h":"08:00-20:00","f":"20元/時","la":22.983234,"lo":120.204315},{"n":"府前金城臨時停車場","a":"臺南市中西區府前路二段258巷與府前路巷交叉口","d":"中西區","t":"06-2141798","b":0,"c":12,"m":0,"e":0,"h":"08:00-20:00","f":"20元/時","la":22.992424,"lo":120.190714},{"n":"竹溪街停車場","a":"臺南市南區竹溪街及健康路一段113巷51弄交叉口","d":"南區","t":"06-2141798","b":0,"c":23,"m":0,"e":0,"h":"08:00-20:00","f":"小型車計時收費(20元/時) 機車免費停放 路外停車場月票3000元 里民優惠月票(指定停放本場)1600元","la":22.979499,"lo":120.210108},{"n":"大成路一段臨時停車場","a":"臺南市南區大成路一段與水交社路交叉口","d":"南區","t":"2141798","b":0,"c":55,"m":0,"e":0,"h":"08:00-20:00","f":"小型車計時收費(20元/時) 機車免費停放 路外停車場月票3000元 里民優惠月票(指定停放本場)1600元","la":22.97496,"lo":120.200352},{"n":"中華陸橋下西側路外停車場","a":"臺南市東區中華陸橋西側正下方至里民活動中心前方","d":"東區","t":"2138172","b":0,"c":66,"m":115,"e":0,"h":"08:00-20:00","f":"20元/時 3000元路外停車場月票 1600元指定路外停車場月票(大福里;崇明里)","la":22.972502,"lo":120.215632},{"n":"立德臨時停車場-B區(竑穗興業股份有限公司)","a":"臺南市東區立德一路至立德路交叉路口(立德一路東側)","d":"東區","t":"06-2289846及0926-700388","b":0,"c":25,"m":0,"e":0,"h":"24小時","f":"20元/時","la":22.976699,"lo":120.214742},{"n":"立德臨時停車場-C區(竑穗興業股份有限公司)","a":"臺南市東區立德一路及立德七路交叉口(立德一路東側)","d":"東區","t":"06-2289846及0926-700388","b":0,"c":43,"m":0,"e":0,"h":"24小時","f":"20元/時","la":22.97642,"lo":120.214781},{"n":"立德臨時停車場-D區(竑穗興業股份有限公司)","a":"臺南市東區立德一路與立德六路交叉口(立德一路東側)","d":"東區","t":"06-2289846及0926-700388","b":0,"c":19,"m":0,"e":0,"h":"24小時","f":"20元/時","la":22.976094,"lo":120.214846},{"n":"立德臨時停車場-E區(竑穗興業股份有限公司)","a":"臺南市東區立德一路與立德一路3巷交叉口","d":"東區","t":"06-2289846及0926-700388","b":0,"c":16,"m":0,"e":0,"h":"24小時","f":"20元/時","la":22.975831,"lo":120.214721},{"n":"立德臨時停車場-F區(竑穗興業股份有限公司)","a":"臺南市東區立德一路與立德一路4巷交叉口","d":"東區","t":"06-2289846及0926-700388","b":0,"c":16,"m":0,"e":0,"h":"24小時","f":"20元/時","la":22.976132,"lo":120.214663},{"n":"立德臨時停車場-G區(竑穗興業股份有限公司)","a":"臺南市東區立德一路及立德一路5巷交叉口","d":"東區","t":"06-2289846及0926-700388","b":0,"c":14,"m":0,"e":0,"h":"24小時","f":"20元/時","la":22.976392,"lo":120.214602},{"n":"南門路231巷臨時停車場","a":"臺南市中西區南門路231巷近慶中街","d":"中西區","t":"06-2141798","b":0,"c":10,"m":0,"e":0,"h":"08:00-20:00","f":"20元/時","la":22.983486,"lo":120.205086},{"n":"育平九街停車場","a":"臺南市安平區育平九街與國平路交叉口","d":"安平區","t":"2138172","b":0,"c":71,"m":136,"e":4,"h":"08:00-20:00","f":"汽車每6小時收費30元-機車免費","la":22.995272,"lo":120.171261},{"n":"東橋五路二號公園停車場","a":"臺南市永康區東橋五路23號對面","d":"永康區","t":"06-2141798","b":0,"c":25,"m":18,"e":1,"h":"08:00-20:00","f":"20元/時","la":23.019268,"lo":120.236878},{"n":"健康路一段133巷停車場","a":"臺南市南區健康路一段133巷內","d":"南區","t":"06-2141798","b":0,"c":56,"m":0,"e":4,"h":"08:00-20:00","f":"20元/時","la":22.978398,"lo":120.208784},{"n":"北安路一段212巷停車場","a":"臺南市北區北安路一段212巷與22弄交叉口","d":"北區","t":"06-2141798","b":0,"c":23,"m":0,"e":0,"h":"08:00-20:00","f":"20元/時","la":23.018934,"lo":120.20833},{"n":"文賢路365巷停車場","a":"臺南市北區文賢路365巷與365巷18弄轉交叉口","d":"北區","t":"06-2141798及2136544","b":0,"c":16,"m":0,"e":2,"h":"08:00-20:00","f":"20元/時","la":23.008101,"lo":120.193179},{"n":"國民路臨時停車場","a":"臺南市南區國民路443-5號旁(殯儀館明德門對面)","d":"南區","t":"06-2141798","b":0,"c":109,"m":0,"e":0,"h":"08:00-20:00","f":"20元/時","la":22.970373,"lo":120.208355},{"n":"大興四路外停車場","a":"臺南市北區大興街67巷內","d":"北區","t":"06-2141798","b":0,"c":26,"m":0,"e":4,"h":"08:00-20:00","f":"20元/時","la":23.013189,"lo":120.192037},{"n":"南島路市政園區路外停車場","a":"臺南市安平區永華路2段6號","d":"安平區","t":"","b":0,"c":182,"m":648,"e":4,"h":"08:00-20:00","f":"(一)上班時段：洽公民眾上班日，前1小時免，第2小時起，每小時20元，每日最高收費100元(收費時間8時至18時)。 (二)非上班時段:一般民眾，以每小時20元計收(星期一至星期五18時至22時，例假日及國定假日為8時至20時)。 機車免費 (三)快充(2槍)","la":22.990397,"lo":120.184863},{"n":"大港觀海橋路外停車場","a":"臺南市北區中華北路一段263巷旁橋下空間","d":"北區","t":"06-2138172","b":0,"c":25,"m":0,"e":0,"h":"08:00-20:00","f":"每小時20元","la":23.012169,"lo":120.184397},{"n":"建平八街路外停車場","a":"臺南市安平區建平八街與永華三街交叉口郵局對面","d":"安平區","t":"06-2138172","b":0,"c":47,"m":5,"e":2,"h":"08:00-20:00","f":"每小時20元","la":22.990816,"lo":120.181373},{"n":"大林路111巷路外停車場","a":"臺南市南區大林路111巷內，大林公園南側","d":"南區","t":"06-2138172","b":0,"c":30,"m":0,"e":0,"h":"08:00-20:00","f":"每小時20元","la":22.974214,"lo":120.211842},{"n":"忠烈祠路外停車場","a":"臺南市南區健康路一段忠烈祠牌樓後","d":"南區","t":"2138172轉8219","b":0,"c":45,"m":32,"e":4,"h":"08:00-20:00","f":"汽車每小時20元，機車免費","la":22.981001,"lo":120.210683},{"n":"大林路路外停車場","a":"臺南市南區大林路大林國宅後方","d":"南區","t":"2138172轉8219","b":0,"c":70,"m":44,"e":4,"h":"08:00-20:00","f":"每小時20元","la":22.976627,"lo":120.212107},{"n":"體育路路外停車場","a":"臺南市南區體育路歡喜樓餐廳與極限運動場間空地","d":"南區","t":"06-2138172","b":0,"c":34,"m":0,"e":2,"h":"08:00-20:00","f":"每小時20元","la":22.97879,"lo":120.207389},{"n":"新美街50巷路外停車場","a":"臺南市中西區新美街50巷2號旁","d":"中西區","t":"2138172","b":0,"c":9,"m":0,"e":1,"h":"08:00-20:00","f":"每小時20元","la":22.995106,"lo":120.200622},{"n":"前鋒路路外停車場","a":"臺南市東區前鋒路博愛國小對面","d":"東區","t":"2138172","b":0,"c":10,"m":0,"e":0,"h":"08:00-20:00","f":"每小時20元","la":22.992823,"lo":120.212899},{"n":"文忠文孝路外停車場","a":"臺南市仁德區文忠路與文孝路交叉口","d":"仁德區","t":"2796145","b":0,"c":94,"m":0,"e":4,"h":"08:00-20:00","f":"每小時20元","la":22.972808,"lo":120.238594},{"n":"星鑽街路外停車場","a":"臺南市中西區星鑽街旁","d":"中西區","t":"2138172","b":0,"c":51,"m":30,"e":0,"h":"08:00-20:00","f":"每小時20元","la":22.994819,"lo":120.190655},{"n":"大橋里活動中心路外停車場","a":"臺南市永康區大橋里活動中心東側及南側停車格","d":"永康區","t":"2138172","b":0,"c":25,"m":0,"e":4,"h":"08:00-20:00","f":"每小時20元","la":23.020674,"lo":120.229056},{"n":"體育園區羅公亭路外停車場","a":"臺南市南區大林路與體育路交叉口","d":"南區","t":"2138172","b":0,"c":24,"m":0,"e":4,"h":"08:00-20:00","f":"每小時20元","la":22.97417,"lo":120.20737},{"n":"林森路一段58巷路外停車場","a":"臺南市東區林森路一段56巷與58巷交叉處","d":"東區","t":"2138172","b":0,"c":12,"m":0,"e":0,"h":"08:00-20:00","f":"每小時20元","la":22.980795,"lo":120.212881},{"n":"河中街路外停車場","a":"臺南市中西區河中街與河中街43巷交叉口","d":"中西區","t":"2138172","b":0,"c":10,"m":0,"e":2,"h":"08:00-20:00","f":"每小時20元","la":22.995886,"lo":120.193263},{"n":"大勇街92巷路外停車場","a":"臺南市中西區府前路二段235巷與金華路三段92巷交叉口","d":"中西區","t":"2138172","b":0,"c":27,"m":0,"e":2,"h":"08:00-20:00","f":"每小時20元","la":22.990395,"lo":120.191033},{"n":"文心文孝路外停車場","a":"臺南市仁德區文心路與文孝路交叉口","d":"仁德區","t":"2138172","b":22,"c":140,"m":74,"e":4,"h":"08:00-20:00","f":"小型車每小時20元，大型車每小時40元","la":22.971606,"lo":120.240831},{"n":"忠孝運動公園路外停車場","a":"臺南市永康區永康忠孝路納骨塔北側停車場","d":"永康區","t":"2138172","b":12,"c":158,"m":19,"e":4,"h":"08:00-20:00","f":"計次收費，每6小時1次收費30元 大客車6小時一次60元","la":23.01479,"lo":120.243006},{"n":"九六新村路外停車場","a":"臺南市北區和緯路一段與精忠街28巷交叉口","d":"北區","t":"2138172","b":0,"c":109,"m":0,"e":0,"h":"08:00-20:00","f":"每6小時30元","la":23.009299,"lo":120.214992},{"n":"福德公園路外停車場","a":"臺南市北區臨育德三街46巷，福德公園旁","d":"北區","t":"2138172","b":0,"c":5,"m":0,"e":2,"h":"08:00-20:00","f":"每小時20元","la":23.01337,"lo":120.202192},{"n":"善化火車站路外停車場","a":"臺南市善化區善化火車站南側光文路旁","d":"善化區","t":"2138172","b":0,"c":79,"m":509,"e":3,"h":"08:00-20:00","f":"汽車每小時20元，機車每次20元/1天","la":23.132175,"lo":120.30598},{"n":"大成陸橋路外停車場","a":"臺南市善化區大成陸橋下停車空間","d":"善化區","t":"2138172","b":0,"c":54,"m":0,"e":0,"h":"08:00-20:00","f":"每小時20元","la":23.130766,"lo":120.305697},{"n":"光文陸橋路外停車場","a":"臺南市善化區光文陸橋下空間","d":"善化區","t":"2138172","b":0,"c":27,"m":95,"e":0,"h":"08:00-20:00","f":"汽車每小時20元，機車每次20元/1日(隔日另計)","la":23.136102,"lo":120.30871},{"n":"永成路路外停車場","a":"臺南市南區永成路與大成路交叉口","d":"南區","t":"2138172","b":0,"c":6,"m":10,"e":0,"h":"08:00-20:00","f":"每6小時1次收費30元","la":22.974649,"lo":120.195453},{"n":"湖美一街路外停車場","a":"臺南市中西區湖美一街與湖美街60巷交叉口","d":"中西區","t":"2138172","b":0,"c":99,"m":0,"e":0,"h":"08:00-20:00","f":"計次收費，每6小時30元","la":23.001587,"lo":120.181085},{"n":"湖美街60巷路外停車場","a":"臺南市中西區湖美街60巷西湖社區活動中心旁","d":"中西區","t":"2138172","b":0,"c":35,"m":0,"e":0,"h":"08:00-20:00","f":"計次收費，每6小時30元","la":23.001356,"lo":120.18048},{"n":"高鐵停一路外停車場","a":"臺南市歸仁區歸仁七路-高鐵車站路口兩側","d":"歸仁區","t":"2138172","b":0,"c":82,"m":133,"e":0,"h":"08:00-20:00","f":"每小時20元，每日收費上限100元，換格位重新開單計費；機車免費。","la":22.926991,"lo":120.288528},{"n":"高鐵停二路外停車場","a":"臺南市歸仁區高鐵車站-歸仁十三路口兩側","d":"歸仁區","t":"2138172","b":0,"c":91,"m":88,"e":0,"h":"08:00-20:00","f":"每小時20元，每日收費上限100元，換格位重新開單計費；機車免費。","la":22.924995,"lo":120.289536},{"n":"高鐵廣停一路外停車場","a":"臺南市歸仁區歸仁十路與高鐵二路交叉口","d":"歸仁區","t":"2138172","b":0,"c":99,"m":0,"e":0,"h":"08:00-20:00","f":"每小時20元，每日最高100元，變換格位另計","la":22.925395,"lo":120.28253},{"n":"高鐵廣停二路外停車場","a":"臺南市歸仁區高鐵一路與歸仁十二路交叉口","d":"歸仁區","t":"2138172","b":0,"c":100,"m":0,"e":0,"h":"08:00-20:00","f":"每小時20元，每日最高100元，變換格位另計","la":22.921871,"lo":120.283363},{"n":"開元路73巷路外停車場","a":"臺南市北區開元路73巷，舊勝安里活動中心(已拆除)","d":"北區","t":"2138172","b":0,"c":16,"m":11,"e":0,"h":"08:00-20:00","f":"每小時20元，機車免費","la":23.006645,"lo":120.21714},{"n":"生產路路外停車場","a":"臺南市東區生產路臨大同路","d":"東區","t":"2138172","b":0,"c":62,"m":0,"e":0,"h":"08:00-20:00","f":"每小時20元","la":22.964743,"lo":120.218532},{"n":"高鐵停九路外停車場","a":"臺南市歸仁區高鐵六路與高鐵八路口","d":"歸仁區","t":"2138172","b":0,"c":87,"m":88,"e":0,"h":"08:00-20:00","f":"每6小時30元，計次收費","la":22.924421,"lo":120.280194},{"n":"仁德轉運站大型車路外停車場","a":"臺南市仁德區裕忠路與中山路路口","d":"仁德區","t":"2138172","b":17,"c":0,"m":0,"e":0,"h":"08:00-20:00","f":"每6小時1次收費60元","la":22.974827,"lo":120.240985},{"n":"永華平豐路外停車場","a":"臺南市安平區平豐路與育平六街路口","d":"安平區","t":"2138172","b":0,"c":36,"m":0,"e":2,"h":"08:00-20:00","f":"每小時20元","la":22.992492,"lo":120.164308},{"n":"建平五街路外停車場","a":"臺南市安平區建平五街與文平路口","d":"安平區","t":"2138172","b":0,"c":66,"m":0,"e":2,"h":"08:00-20:00","f":"6小時1次30元","la":22.987798,"lo":120.177897},{"n":"安富街路外停車場","a":"臺南市安南區海佃國中校門口旁","d":"安南區","t":"2138172","b":0,"c":15,"m":0,"e":2,"h":"08:00-20:00","f":"每小時20元","la":23.027203,"lo":120.198991},{"n":"田寮育樂公園路外停車場","a":"臺南市南區新興路265巷旁田寮育樂公園附設停車場","d":"南區","t":"2138172","b":0,"c":26,"m":10,"e":0,"h":"08:00-20:00","f":"每6小時1次收費30元","la":22.975852,"lo":120.193846},{"n":"新都路436巷路外停車場","a":"臺南市南區新都路與新都路436巷路口","d":"南區","t":"2138172","b":0,"c":68,"m":36,"e":0,"h":"08:00-20:00","f":"每6小時30元，計次收費","la":22.967179,"lo":120.193545},{"n":"新都路永吉街路外停車場","a":"臺南市南區新都路永吉街口","d":"南區","t":"2138172","b":0,"c":190,"m":0,"e":0,"h":"08:00-20:00","f":"每6小時30元，計次","la":22.966763,"lo":120.193835},{"n":"梅花一路路外停車場","a":"臺南市安南區梅花里活動中心旁","d":"安南區","t":"2138172","b":0,"c":54,"m":0,"e":4,"h":"08:00-20:00","f":"每小時20元","la":23.039175,"lo":120.199746},{"n":"民治市政中心第一區停車場","a":"臺南市新營區民治市政中心南瀛堂及臺南市議會間","d":"新營區","t":"2138172","b":0,"c":33,"m":0,"e":0,"h":"08:00-20:00","f":"(一)上班時段（8時至18時）：第一小時免費，第二小時起每小時20元，上班時段每日最高收費100元。 (二)非上班時段（星期一至星期五18時至20時、例假日及國定假日8時至20時）：每小時20元。","la":23.311238,"lo":120.315047},{"n":"民治市政中心第二區停車場","a":"臺南市新營區民治市政中心世紀大樓前後方","d":"新營區","t":"2138172","b":0,"c":29,"m":0,"e":0,"h":"08:00-20:00","f":"(一)上班時段（8時至18時）：第一小時免費，第二小時起每小時20元，上班時段每日最高收費100元。 (二)非上班時段（星期一至星期五18時至20時、例假日及國定假日8時至20時）：每小時20元。","la":23.311433,"lo":120.314017},{"n":"民治市政中心第三區停車場","a":"臺南市新營區民治市政中心南瀛大樓後方、行政大樓東側","d":"新營區","t":"2138172","b":0,"c":240,"m":0,"e":4,"h":"08:00-20:00","f":"(一)上班時段（8時至18時）：第一小時免費，第二小時起每小時20元，上班時段每日最高收費100元。 (二)非上班時段（星期一至星期五18時至20時、例假日及國定假日8時至20時）：每小時20元。","la":23.312701,"lo":120.314531},{"n":"民治市政中心第四區停車場","a":"臺南市新營區民治市政中心南瀛堂東側","d":"新營區","t":"2138172","b":0,"c":7,"m":0,"e":0,"h":"08:00-20:00","f":"(一)上班時段（8時至18時）：第一小時免費，第二小時起每小時20元，上班時段每日最高收費100元。 (二)非上班時段（星期一至星期五18時至20時、例假日及國定假日8時至20時）：每小時20元。","la":23.31152,"lo":120.315923},{"n":"福安公園路外停車場","a":"臺南市北區北成路福安公園旁","d":"北區","t":"2138172","b":0,"c":11,"m":36,"e":2,"h":"08:00-20:00","f":"每小時20元","la":23.020908,"lo":120.207534},{"n":"北安路一段262巷路外停車場","a":"臺南市北區北成路與北安路一段262巷路口","d":"北區","t":"2138172","b":0,"c":24,"m":0,"e":4,"h":"08:00-20:00","f":"每小時20元","la":23.020114,"lo":120.207581},{"n":"北成路38巷路外停車場","a":"臺南市北區北成路與北成路38巷路口","d":"北區","t":"2138172","b":0,"c":32,"m":0,"e":2,"h":"08:00-20:00","f":"每小時20元","la":23.018838,"lo":120.210699},{"n":"臺南轉運站大型車路外停車場","a":"臺南市北區臺南轉運站後方臨兵配廠","d":"北區","t":"2138172","b":16,"c":0,"m":0,"e":0,"h":"08:00-20:00","f":"大、小型車每小時40元","la":23.002161,"lo":120.207737},{"n":"裕聖公園路外停車場","a":"臺南市東區裕信路與裕信五街路口","d":"東區","t":"2138172","b":0,"c":40,"m":0,"e":0,"h":"08:00-20:00","f":"每小時20元","la":22.981135,"lo":120.245364},{"n":"仁義棒壘球場路外停車場","a":"臺南市仁德區仁義路與仁義路98巷13弄路口","d":"仁德區","t":"","b":0,"c":38,"m":0,"e":2,"h":"08:00-20:00","f":"每小時20元","la":22.968338,"lo":120.255871},{"n":"北園街124巷10弄路外停車場","a":"臺南市永康區柴頭港溪邊，北園橋東側","d":"永康區","t":"2138172","b":0,"c":51,"m":10,"e":0,"h":"08:00-20:00","f":"每小時20元","la":23.013749,"lo":120.225284},{"n":"仁義路95巷路外停車場","a":"臺南市仁德區仁義三街與仁義路95巷路口","d":"仁德區","t":"2138172","b":0,"c":66,"m":0,"e":0,"h":"08:00-20:00","f":"每6小時30元","la":22.96939,"lo":120.255128},{"n":"州平一街路外停車場","a":"臺南市安平區安北路與州平一街路口","d":"安平區","t":"2138172","b":0,"c":8,"m":0,"e":0,"h":"08:00-20:00","f":"每小時20元","la":22.999311,"lo":120.151512},{"n":"州南十街路外停車場","a":"臺南市安南區州南十街與州南七街路口","d":"安南區","t":"2138172","b":0,"c":44,"m":0,"e":2,"h":"08:00-20:00","f":"每小時20元","la":23.059575,"lo":120.215003},{"n":"大聖公園路外停車場","a":"臺南市安南區大聖路與大聖二街路口","d":"安南區","t":"2138172","b":0,"c":20,"m":0,"e":0,"h":"08:00-20:00","f":"每小時20元","la":23.059113,"lo":120.219903},{"n":"郡平路口路外停車場","a":"臺南市安平區郡平路光州路口","d":"安平區","t":"2138172","b":0,"c":53,"m":85,"e":2,"h":"08:00-20:00","f":"每6小時1次30元","la":22.989441,"lo":120.161365},{"n":"公37第一區路外停車場","a":"臺南市南區大林路橄欖球場對面","d":"南區","t":"2138172","b":0,"c":244,"m":0,"e":0,"h":"08:00-20:00","f":"每6小時20元","la":22.973405,"lo":120.208821},{"n":"公37第二區路外停車場","a":"臺南市南區體育園區槌球場南側","d":"南區","t":"2138172","b":34,"c":0,"m":0,"e":0,"h":"08:00-20:00","f":"每6小時60元","la":22.973037,"lo":120.208272},{"n":"公37第三區路外停車場","a":"臺南市南區國民路270巷75弄","d":"南區","t":"2138172","b":0,"c":22,"m":0,"e":0,"h":"08:00-20:00","f":"每6小時30元","la":22.972765,"lo":120.208461},{"n":"文化街路外停車場","a":"臺南市新營區文化街民有街路口","d":"新營區","t":"2138172","b":0,"c":27,"m":40,"e":0,"h":"08:00-20:00","f":"每小時20元","la":23.303402330206378,"lo":120.31377374971925},{"n":"文宏路路外停車場","a":"臺南市仁德區城光自辦重劃區文宏路文宏一街路口","d":"仁德區","t":"2138172","b":0,"c":28,"m":0,"e":2,"h":"08:00-20:00","f":"每小時20元","la":22.976101,"lo":120.243271},{"n":"義林一街路外停車場-慢充(槍)","a":"臺南市仁德區義林一街與義林六街路口","d":"仁德區","t":"2138172","b":0,"c":29,"m":0,"e":2,"h":"08:00-20:00","f":"每小時20元","la":22.969318,"lo":120.261681},{"n":"瑞吉街路外停車場","a":"臺南市東區瑞吉街東段至底","d":"東區","t":"2138172","b":0,"c":307,"m":0,"e":0,"h":"08:00-20:00","f":"計次收費、每6小時30元","la":22.991098,"lo":120.23879},{"n":"平通路永華六街路外停車場","a":"臺南市安平區平通路與永華六街口","d":"安平區","t":"2138172","b":0,"c":40,"m":19,"e":2,"h":"08:00-20:00","f":"每6小時30元","la":22.993062,"lo":120.177058},{"n":"台86線橋下萬年三街路外停車場","a":"臺南市南區台86線與萬年三街路口","d":"南區","t":"2138172","b":0,"c":66,"m":33,"e":4,"h":"08:00-20:00","f":"計次30元/6小時","la":22.934116,"lo":120.18769},{"n":"台86線橋下萬年五街路外停車場","a":"臺南市南區台86線萬年五街口","d":"南區","t":"2138172","b":0,"c":66,"m":41,"e":0,"h":"08:00-20:00","f":"30元/6小時","la":22.934006,"lo":120.18848},{"n":"鹽安路路外停車場","a":"臺南市安南區鹽安路塩田路口","d":"安南區","t":"2138172","b":0,"c":65,"m":0,"e":2,"h":"0800-2000","f":"每小時20元","la":23.032758,"lo":120.141832},{"n":"西賢二街路外停車場","a":"臺南市中西區西賢二街151號旁","d":"中西區","t":"2138172","b":0,"c":14,"m":0,"e":0,"h":"0800-2000","f":"6小時一次30元","la":23.00186,"lo":120.176309},{"n":"開南街275巷20弄路外停車場","a":"臺南市北區開南街275巷20弄31號旁","d":"北區","t":"2138172","b":0,"c":13,"m":0,"e":0,"h":"0800-2000","f":"6小時一次30元","la":23.00644,"lo":120.230117},{"n":"南聖公園路外停車場","a":"臺南市東區裕信路南聖公園","d":"東區","t":"2138172","b":0,"c":29,"m":0,"e":4,"h":"0800-2000","f":"1小時20元","la":22.988254,"lo":120.245194},{"n":"光復路路外停車場","a":"臺南市善化區善化文昌社區發展協會旁","d":"善化區","t":"2138172","b":0,"c":23,"m":18,"e":0,"h":"08:00-20:00","f":"每小時20元","la":23.127519,"lo":120.290151},{"n":"光復一街路外停車場","a":"臺南市善化區光復一街66號旁","d":"善化區","t":"2138172","b":0,"c":28,"m":0,"e":3,"h":"08:00-20:00","f":"每小時20元","la":23.128024,"lo":120.293405},{"n":"健康路三段路外停車場","a":"臺南市安平區健康路三段397號旁","d":"安平區","t":"2138172","b":0,"c":92,"m":0,"e":4,"h":"0800-2000","f":"每小時20元","la":22.984076,"lo":120.169152},{"n":"光賢街路外停車場","a":"臺南市中西區光賢公園武聖公園對面","d":"中西區","t":"2138172","b":0,"c":145,"m":130,"e":4,"h":"0800-2000","f":"每6小時30元","la":23.004416,"lo":120.189197},{"n":"中華東路三段380巷路外停車場","a":"臺南市東區長榮酒店後方","d":"東區","t":"2138172","b":0,"c":26,"m":44,"e":2,"h":"0800-2000","f":"汽車每小時20元、機車每次20元，隔日另計","la":22.974389,"lo":120.219945},{"n":"安定區公所西側路外停車場","a":"臺南市安定區安定區公所西側","d":"安定區","t":"2138172","b":0,"c":83,"m":0,"e":0,"h":"0800-2000","f":"每6小時一次30元","la":23.121117,"lo":120.236574},{"n":"公誠街路外停車場","a":"臺南市新營區公誠國小對面","d":"新營區","t":"2138172","b":0,"c":45,"m":0,"e":0,"h":"0800-2000，1130801收費","f":"每小時20元","la":23.304127,"lo":120.31842},{"n":"南門路287巷路外停車場","a":"臺南市南區南門路287巷與南門路口","d":"南區","t":"2138172","b":0,"c":13,"m":0,"e":0,"h":"0800-2000","f":"每小時20元","la":22.976953,"lo":120.203797},{"n":"永仁高中路外停車場","a":"臺南市永康區永仁高中校園內","d":"永康區","t":"2138172","b":0,"c":29,"m":0,"e":0,"h":"0800-1700","f":"例假日及國定假日每小時20元","la":23.002958,"lo":120.240448},{"n":"長榮路五段路外停車場","a":"臺南市北區長榮路五段與大武街口","d":"北區","t":"","b":0,"c":20,"m":0,"e":0,"h":"0800-2000","f":"每小時20元","la":23.013082,"lo":120.215827},{"n":"中正路4區路外停車場","a":"臺南市新化區中正路體育公園前道路","d":"新化區","t":"2138172","b":0,"c":46,"m":0,"e":1,"h":"0800-1700","f":"每小時20元","la":23.031338,"lo":120.308385},{"n":"立人國小路外停車場","a":"臺南市北區立人國小校園內","d":"北區","t":"2138172","b":0,"c":53,"m":0,"e":0,"h":"0800-1700","f":"每小時20元","la":23.000506,"lo":120.201712},{"n":"南寧高中路外停車場","a":"臺南市南區南寧高中校園內","d":"南區","t":"2138172","b":0,"c":45,"m":0,"e":0,"h":"週日08:00-17:00","f":"計次收費，6小時1次30元","la":22.935346,"lo":120.18647},{"n":"鹽埕路291巷路外停車場","a":"臺南市南區老人會後方空地","d":"南區","t":"2138172","b":0,"c":31,"m":0,"e":0,"h":"08:00-20:00","f":"6小時一次30元","la":22.968065,"lo":120.187176},{"n":"中華南路二段315巷6弄路外停車場","a":"臺南市南區中華南路二段315巷與中華南路二段315巷6弄路口","d":"南區","t":"2138172","b":0,"c":17,"m":0,"e":1,"h":"08:00-20:00","f":"每小時20元","la":22.960592,"lo":120.185218},{"n":"同濟街路外停車場-小型車(充電樁)快充(槍)","a":"臺南市新營區同濟街綠川北街口","d":"新營區","t":"2138172","b":0,"c":74,"m":0,"e":2,"h":"08:00-20:00","f":"每小時20元","la":23.309,"lo":120.320278},{"n":"忠義國小路外停車場","a":"臺南市中西區府前路一段忠義國小校園","d":"中西區","t":"2138172","b":0,"c":20,"m":0,"e":0,"h":"0800-1700","f":"每小時20元","la":22.989567,"lo":120.203142},{"n":"永福國小路外停車場","a":"臺南市中西區永福路2段永福國小校內","d":"中西區","t":"2138172","b":0,"c":27,"m":0,"e":0,"h":"0800-2000","f":"每小時20元","la":22.992682,"lo":120.20127},{"n":"協進國小路外停車場","a":"臺南市中西區金華路與民生路校門口內","d":"中西區","t":"2138172","b":0,"c":83,"m":0,"e":0,"h":"0800-2000","f":"每小時20元","la":22.997294,"lo":120.192691},{"n":"國平路路外停車場","a":"臺南市安平區國平路溜冰場旁","d":"安平區","t":"2138172","b":0,"c":68,"m":0,"e":0,"h":"0800-2000","f":"每小時20元","la":22.992309,"lo":120.171055},{"n":"新孝路126巷路外停車場","a":"臺南市南區新孝路126巷金鑾宮前方","d":"南區","t":"2138172","b":0,"c":85,"m":0,"e":0,"h":"0800-2000","f":"6小時/30元","la":22.978192,"lo":120.186671},{"n":"虎頭埤北側路外停車場","a":"臺南市新化區虎頭埤風景區門口北側","d":"新化區","t":"2138172","b":0,"c":85,"m":0,"e":2,"h":"0800-1700","f":"6小時30元","la":23.027922,"lo":120.335448},{"n":"平豐路育平七街路外停車場","a":"臺南市安平區平豐路與育平七街路口","d":"安平區","t":"2138172","b":0,"c":110,"m":0,"e":2,"h":"0800-2000","f":"每小時20元","la":22.993042,"lo":120.164082},{"n":"建平十五街路外停車場","a":"臺南市安平區建平十五街30號對面","d":"安平區","t":"2138172","b":0,"c":61,"m":21,"e":0,"h":"0800-2000","f":"每小時20元","la":22.996125,"lo":120.183432},{"n":"慶平路路外停車場","a":"臺南市安平區慶平路與健康二街路口","d":"安平區","t":"2138172","b":0,"c":36,"m":0,"e":0,"h":"0800-2000","f":"每小時20元","la":22.99679,"lo":120.174781},{"n":"南區殯儀館內停車場","a":"臺南市南區殯儀館內","d":"南區","t":"2138172","b":0,"c":276,"m":0,"e":0,"h":"1400-2200","f":"每小時20元","la":22.970101,"lo":120.209252},{"n":"南區火化場外停車場","a":"臺南市南區新都路145巷","d":"南區","t":"2138172","b":11,"c":22,"m":0,"e":0,"h":"0800-1800","f":"每小時20元","la":22.969755,"lo":120.203004},{"n":"西橋里柴頭港溪路外停車場","a":"臺南市永康區聖功女中對面","d":"永康區","t":"2138172","b":0,"c":87,"m":21,"e":2,"h":"08:00-20:00","f":"每小時20元","la":23.015906,"lo":120.224661},{"n":"忠孝路停二路外停車場","a":"臺南市新化區忠孝路民生路口新化高中前","d":"新化區","t":"2138172","b":0,"c":48,"m":0,"e":2,"h":"08:00-17:00","f":"每小時20元","la":23.038564,"lo":120.310084},{"n":"育平永華路外停車場","a":"臺南市安平區育平路永華路口","d":"安平區","t":"2138172","b":0,"c":64,"m":29,"e":0,"h":"0800-2000","f":"每6小時30元","la":22.991769,"lo":120.167035},{"n":"建興國中路外停車場","a":"臺南市中西區建興國中校園內","d":"中西區","t":"2138172","b":0,"c":15,"m":0,"e":0,"h":"0800-1700","f":"每小時20元","la":22.98925,"lo":120.203145},{"n":"永康國民路路外停車場","a":"臺南市永康區國民路與中山北路164巷路口","d":"永康區","t":"2138172","b":0,"c":50,"m":0,"e":0,"h":"08:00-20:00","f":"6小時1次30元","la":23.025877,"lo":120.261543},{"n":"大武街路外停車場","a":"臺南市北區大武街211號前","d":"北區","t":"2138172","b":0,"c":10,"m":9,"e":0,"h":"08:00-20:00","f":"每小時20元","la":23.014495,"lo":120.216217},{"n":"健康三街路外停車場","a":"臺南市安平區安平區公所後方","d":"安平區","t":"2138172","b":0,"c":21,"m":0,"e":0,"h":"08:00-20:00","f":"每小時20元","la":22.994531,"lo":120.169087},{"n":"臺南市議會廣場路外停車場","a":"臺南市安平區臺南市議會永華議事廳前廣場","d":"安平區","t":"2138172","b":0,"c":20,"m":0,"e":0,"h":"08:00-20:00","f":"(一)上班時段（8時至18時）：第1小時免費，第2小時起每小時20元，每日最高收費100元。 (二)非上班時段（星期一至星期五18時至20時、例假日及國定假日8時至20時）：每小時20元。","la":22.989455,"lo":120.185756},{"n":"郡南公園路外停車場","a":"臺南市南區永成路三段121巷41號前","d":"南區","t":"2138172","b":0,"c":7,"m":0,"e":0,"h":"0800-2000","f":"每6小時30元","la":22.965648,"lo":120.194235},{"n":"復興路356巷路外停車場","a":"臺南市永康區復興路356巷30號前","d":"永康區","t":"2138172","b":0,"c":9,"m":0,"e":0,"h":"0800-2000","f":"每6小時30元","la":22.999484,"lo":120.241838},{"n":"三民路8巷路外停車場","a":"臺南市新營區三民路8巷2號前","d":"新營區","t":"2138172","b":0,"c":67,"m":145,"e":0,"h":"08:00~20:00","f":"汽車每小時20元","la":23.308189,"lo":120.321438},{"n":"東寧路路外停車場","a":"臺南市東區東寧路東安路口","d":"東區","t":"2138172","b":0,"c":29,"m":0,"e":0,"h":"08:00-20:00","f":"每小時20元","la":22.990441,"lo":120.226168},{"n":"文元國小路外停車場","a":"臺南市北區文元國小南側太陽能停車場","d":"北區","t":"2138172","b":0,"c":70,"m":20,"e":0,"h":"每日8時至20時，例假日照常收費。 學校上學期間周一至周五12:00~13:00，15:30~16:30暫停收費，其餘時段收費。","f":"每小時20元","la":23.014392,"lo":120.20002},{"n":"安昌街路外停車場","a":"臺南市安南區安昌街106巷11弄外塭休憩公園西側","d":"安南區","t":"2138172","b":0,"c":39,"m":0,"e":0,"h":"08:00-20:00","f":"每小時20元","la":23.069586,"lo":120.219109},{"n":"塭南公園路外停車場","a":"臺南市安南區中洲寮夜市東側","d":"安南區","t":"2138172","b":0,"c":22,"m":15,"e":0,"h":"08:00-20:00","f":"每小時20元","la":23.069561,"lo":120.221125},{"n":"札哈木樂原路外停車場","a":"臺南市安平區育平八街與平豐路口","d":"安平區","t":"2138172","b":0,"c":9,"m":28,"e":0,"h":"08:00-20:00","f":"每小時20元","la":22.994413,"lo":120.164105},{"n":"安億路路外停車場","a":"臺南市安平區安億路與慶平路路口","d":"安平區","t":"2138172","b":14,"c":362,"m":0,"e":0,"h":"08:00-20:00","f":"小型車每小時20元 大型車每小時40元","la":22.996964,"lo":120.164213},{"n":"裕英街路外停車場","a":"臺南市東區裕英街166號旁","d":"東區","t":"2138172","b":0,"c":30,"m":0,"e":0,"h":"08:00-20:00","f":"每小時20元","la":22.986671,"lo":120.244434},{"n":"復興路崑大路外停車場","a":"臺南市永康區復興路台灣中油大灣站旁","d":"永康區","t":"2138172","b":0,"c":8,"m":0,"e":0,"h":"08:00-20:00","f":"每小時20元","la":22.998433,"lo":120.248962},{"n":"育平二街路外停車場","a":"臺南市安平區育平二街與健康三街路口","d":"安平區","t":"2138172","b":0,"c":117,"m":0,"e":0,"h":"08:00-20:00","f":"每6小時30元","la":22.985789,"lo":120.168598},{"n":"郡平路(第二區)路外停車場","a":"臺南市安平區郡平路250號前","d":"安平區","t":"2138172","b":0,"c":68,"m":0,"e":2,"h":"08:00-20:00","f":"計次收費，每6小時30沅","la":22.989319,"lo":120.165607},{"n":"東寧路西段18巷路外停車場","a":"臺南市東區東寧路西段18巷5之11號前","d":"東區","t":"2138172","b":0,"c":29,"m":12,"e":0,"h":"08:00-20:00","f":"每小時20元","la":22.993187,"lo":120.215772},{"n":"州南六街路外停車場","a":"臺南市安南區州南六街52號前","d":"安南區","t":"2138172","b":0,"c":38,"m":31,"e":0,"h":"08:00-20:00","f":"每小時20元","la":23.05818,"lo":120.217977},{"n":"鹽田公園路外停車場","a":"臺南市安南區鹽安一街與鹽田路路口","d":"安南區","t":"2138172","b":0,"c":42,"m":0,"e":0,"h":"08:00-20:00","f":"每小時20元","la":23.033688,"lo":120.145482},{"n":"育平路路外停車場","a":"臺南市安平區育平路176號對面","d":"安平區","t":"2138172","b":0,"c":75,"m":0,"e":0,"h":"08:00-20:00","f":"6小時30元","la":22.988507,"lo":120.166558},{"n":"民德國中路外停車場","a":"臺南市北區民德國中校園內","d":"北區","t":"2138172轉8219","b":0,"c":64,"m":0,"e":0,"h":"08:00-20:00","f":"每小時20元","la":23.005337,"lo":120.205451},{"n":"環河街129巷機車停車場","a":"臺南市中西區民生路二段305-1號臨運河畔","d":"中西區","t":"2138172","b":0,"c":0,"m":81,"e":0,"h":"08:00-20:00","f":"每次20元","la":22.996569,"lo":120.191215},{"n":"光文路機車停車場","a":"臺南市善化區光文路與大成路路口","d":"善化區","t":"","b":0,"c":0,"m":56,"e":0,"h":"0800-2000","f":"每次20元/1天，隔日另計","la":23.130764,"lo":120.306144},{"n":"西門健康立體停車場機車區","a":"臺南市南區西門路一段469號","d":"南區","t":"2138172","b":0,"c":0,"m":17,"e":0,"h":"08:00-20:00","f":"每次20元","la":22.981697,"lo":120.197417},{"n":"東光路地下停車場(台灣國際開發事業有限公司營運)","a":"臺南市東區東光路1段76號","d":"東區","t":"06-208-7743(現場)","b":0,"c":252,"m":0,"e":0,"h":"24小時","f":"臨停20元/時，停車未滿1小時者，以1小時計費。停車時數逾1小時以上，其超過之不滿1小時部分，如不逾30分鐘者， 以半小時計算；如逾30分鐘者，仍以1小時計算收費。 月租每月3，000元。","la":22.992491,"lo":120.231296},{"n":"公園南路停車場(俥亭停車事業股份有限公司經營)","a":"臺南市北區海安路與公園南路口","d":"北區","t":"06-221-0036(現場)","b":10,"c":280,"m":0,"e":14,"h":"24小時","f":"計時：小型車每小時收費30元(以30分鐘15元計收) 計時：大型車每小時收費60元(以30分鐘30元計收) 計月：小型車每月月租收費3，000元。","la":23.002911,"lo":120.200498},{"n":"榮譽街停車場(竑穗興業股份有限公司營運)","a":"臺南市東區榮譽街與崇明路口","d":"東區","t":"06-2289846及0926-700388","b":0,"c":352,"m":165,"e":18,"h":"24小時","f":"小型車臨時停車:每小時20元，未滿1小時以1小時計費，超過1小時部分每半小時10元 小型車月租:2，200元/月 機車:暫不收費","la":22.976453,"lo":120.220222},{"n":"西門路育賢停車場(俥亭停車事業股份有限公司經營)","a":"臺南市北區西門路4段341巷內","d":"北區","t":"06-221-0036(公園南路停車場)","b":0,"c":29,"m":0,"e":2,"h":"24小時","f":"臨停部份:每小時20元，停車時數逾1小時以上，每半小時10元；每日最高200元。 月租部份:每月2，000元。","la":23.015601,"lo":120.208744},{"n":"大學路(社E2)停車場(台灣國際開發事業有限公司營運)","a":"臺南市東區大學路西段53號西側(東區育樂段302、302-1、302-2地號等3筆土地)","d":"東區","t":"06-2087743","b":0,"c":159,"m":105,"e":4,"h":"24小時","f":"一、小型車:1.臨停每小時20元未滿1小時者，以1小時計.2.月租每月3，000元二、機車:臨停每日每次20元，計價至午夜12點，隔日另計.2.月租每月600元.","la":22.996306,"lo":120.216256},{"n":"民族路停車場(中興電工嘟嘟房營運)","a":"臺南市東區民族路一段45號西側","d":"東區","t":"02-26550818","b":0,"c":28,"m":51,"e":2,"h":"24小時","f":"小型車:20元/時(停車時數未滿1小時者，以1小時計算收費) 機車:20元/次(隔日另計) 一般汽車月租：3000元/月","la":22.994362,"lo":120.213503},{"n":"永福路停車場(寶盛嘟嘟房營運)","a":"臺南市中西區永福路1段及永福路1段275巷交叉口","d":"中西區","t":"02-26550818","b":0,"c":27,"m":0,"e":2,"h":"24小時","f":"20元/時(停車時數未滿1小時者，以1小時計算收費) 月租:3000元","la":22.989716,"lo":120.200256},{"n":"泉南里停車場(委由日月亭股份有限公司營運)","a":"臺南市東區長榮路一段15巷內","d":"東區","t":"062096898","b":0,"c":17,"m":0,"e":1,"h":"24小時","f":"每小時20元，月租3，000元","la":22.983101,"lo":120.216025},{"n":"臺南市東區裕文圖書館停車場(竑穗興業股份有限公司營運)","a":"臺南市東區裕文圖書館東側","d":"東區","t":"06-2289846及0926-700388","b":0,"c":20,"m":30,"e":0,"h":"24小時","f":"汽車：每小時20元 機車：免費","la":22.982001,"lo":120.245805},{"n":"臺南市東區立德臨時停車場(竑穗興業股份有限公司營運)","a":"臺南市東區立德八路南側","d":"東區","t":"06-2289846及0926-700388","b":0,"c":133,"m":114,"e":0,"h":"24小時","f":"汽車：每小時20元 機車：免費","la":22.976673,"lo":120.21488},{"n":"善化區臺鐵南科車站東側停車場(機車)","a":"臺南市善化區臺南市善化區西拉雅大道與南科火車站善新西路交叉口","d":"善化區","t":"0975166001","b":0,"c":0,"m":232,"e":0,"h":"24小時","f":"臨停：每小時10元，當日最高30元。 月租：每月700元。","la":23.1079775,"lo":120.3025278},{"n":"善化區臺鐵南科車站西側停車場(機車)","a":"臺南市善化區臺南市善化區西拉雅大道與南科火車站交叉路口","d":"善化區","t":"0975166001","b":0,"c":0,"m":284,"e":0,"h":"24小時","f":"機車:每小時10元，當日最高30元。 月租:每月700元。","la":23.1078577,"lo":120.3016197},{"n":"善化區臺鐵南科東站東側停車場(汽車)","a":"臺南市善化區臺南市善化區西拉雅大道與南科火車站善新西路交叉口","d":"善化區","t":"0975166001","b":0,"c":62,"m":0,"e":0,"h":"24小時","f":"臨停：每半小時10元，當日最高160元。 月租：每月3，000元。","la":23.1079823,"lo":120.3029243},{"n":"善化區臺鐵南科車站西側停車場(汽車)","a":"臺南市善化區臺南市善化區西拉雅大道與南科火車站交叉路口","d":"善化區","t":"0975166001","b":0,"c":24,"m":0,"e":0,"h":"24小時","f":"臨停:每半小時10元，當日最高100元。 月租:每月2，500元。","la":23.10779655,"lo":120.3009532},{"n":"新市區富中街停車場","a":"臺南市新市區臺南市新市區富中街與民生路交叉路口","d":"新市區","t":"0975166001","b":0,"c":129,"m":0,"e":0,"h":"24小時","f":"臨停：每半小時10元，當日最高100元。 月租：每月2，500元。","la":23.079851,"lo":120.288075},{"n":"新市區富安三街停車場","a":"臺南市新市區臺南市新市區富安三街與富安路交叉路口","d":"新市區","t":"0975166001","b":0,"c":175,"m":0,"e":0,"h":"24小時","f":"臨停：每半小時10元，當日最高100元。 月租：每月2，500元。","la":23.081723,"lo":120.288867},{"n":"新市區明大停車場","a":"臺南市新市區臺南市新市區信義街與綠園一街交叉路口","d":"新市區","t":"0975166001","b":0,"c":30,"m":0,"e":0,"h":"24小時","f":"臨停：每半小時10元，當日最高100元。 月租：每月2，500元。","la":23.073274,"lo":120.289969},{"n":"水景停車場","a":"臺南市安平區安北路水景公園旁","d":"安平區","t":"06-2087743","b":0,"c":137,"m":0,"e":7,"h":"24小時","f":"臨停：20元/時 月租：3000元/月","la":22.999175,"lo":120.157886},{"n":"港濱停車場(第一區)","a":"臺南市安平區安億路與光州路路口","d":"安平區","t":"06-2087743","b":0,"c":38,"m":0,"e":0,"h":"24小時","f":"臨停計費：20元/時 一般月租：3000元/月","la":22.993863,"lo":120.158502},{"n":"港濱停車場(第二區)","a":"臺南市安平區安億路與平豐路交叉口","d":"安平區","t":"06-2087743","b":0,"c":22,"m":0,"e":3,"h":"24小時","f":"臨停計時：20元/每小時 一般月租：每月3000元","la":22.995085,"lo":120.163385},{"n":"LM陽光電城停車場","a":"臺南市新市區臺南市新市區龍目井路北側","d":"新市區","t":"0809-050-550","b":0,"c":101,"m":71,"e":0,"h":"24小時","f":"小型車20元/時，停車時數未滿1小時者，以1小時計算收費。停車時數逾1小時以上，未滿半小時以半小時計費。機車免費。","la":23.109646,"lo":120.306574},{"n":"復興路公有路外停車場","a":"臺南市永康區臺南市政府消防局第五救災救護大隊復興分隊西側","d":"永康區","t":"0800-208-333","b":0,"c":23,"m":0,"e":1,"h":"24小時","f":"每小時20元","la":22.998754,"lo":120.244332},{"n":"復華一街公有路外停車場","a":"臺南市永康區復華一街與復華一街19巷交叉口","d":"永康區","t":"0800-208-333","b":0,"c":55,"m":0,"e":3,"h":"24小時","f":"每小時20元","la":23.005287,"lo":120.245211},{"n":"台南航空站停車場","a":"臺南市南區臺南市南區機場路775號地下室1樓","d":"南區","t":"06-3369338；06-2601257","b":0,"c":114,"m":0,"e":0,"h":"7:00~20:00","f":"30元/時 月租：1000/駐站；1500/個人","la":22.94755,"lo":120.216299},{"n":"臺鐵南科車站西側(第二區)停車場","a":"臺南市善化區台南市善化區西拉雅大道橋下與善新西路旁(善化段2195-22號)","d":"善化區","t":"0809-050-550","b":0,"c":33,"m":0,"e":2,"h":"24小時","f":"小型車20元/時，停車時數未滿1小時者，以1小時計算收費。停車時數逾1小時以上，未滿半小時以半小時計費。","la":23.1077114,"lo":120.3005959},{"n":"開南街停車場","a":"臺南市北區開元路與開南街西側","d":"北區","t":"06-2215099","b":0,"c":60,"m":0,"e":2,"h":"24小時","f":"臨停：20元/時，第1小時(內)收費20元，爾後每增加半小時(內)加收10元。 月租：3000元。","la":23.008003,"lo":120.222261},{"n":"友愛街機車停車場","a":"臺南市中西區友愛街台南市美術館1館的對面","d":"中西區","t":"2210036","b":0,"c":0,"m":98,"e":0,"h":"24小時","f":"次/20元","la":22.990919,"lo":120.205807},{"n":"目加溜灣橋下停車場","a":"臺南市善化區目加溜灣大道與善新西路交叉路口","d":"善化區","t":"0809-050-550","b":0,"c":67,"m":0,"e":2,"h":"24小時","f":"小型車20元/時，停車時數未滿1小時者，以1小時計算收費。停車時數逾1小時以上，未滿半小時以半小時計費。","la":23.119174,"lo":120.305088},{"n":"南瀛綠都心公園地下停車場","a":"臺南市新營區民權里中正路23-1號B1","d":"新營區","t":"06-6323575","b":0,"c":295,"m":0,"e":12,"h":"24小時","f":"1.臨停：20元/時，當日最高150元。2.本停車場提供12支電動車充電樁，1度電收費7元充電服務費。","la":23.30978,"lo":120.31604},{"n":"大宏社區公園停車場","a":"臺南市新營區三民段一地號","d":"新營區","t":"06-6323575","b":0,"c":27,"m":0,"e":1,"h":"24小時","f":"1.臨停：20元/時，當日最高150元。2.本停車場提供1支電動車充電樁，1度電收費7元充電服務費。","la":23.307886,"lo":120.317136},{"n":"平實公園地下停車場","a":"臺南市東區東區平實路101號","d":"東區","t":"06-2210036","b":0,"c":226,"m":0,"e":10,"h":"24小時","f":"計時：20元/時，月租：每月3，000元。","la":22.992919,"lo":120.23638},{"n":"中華路58巷停車場","a":"臺南市永康區成功里中華路58巷旁","d":"永康區","t":"06-2210036","b":0,"c":52,"m":0,"e":3,"h":"24小時","f":"計時：20元/時，月租：每月3，000元。","la":23.002426,"lo":120.23734},{"n":"北園公兒停車場","a":"臺南市北區北園街114巷","d":"北區","t":"06-2210036","b":6,"c":165,"m":147,"e":7,"h":"24小時","f":"計時：小型車每小時收費20元 計時：大型車每小時收費40元 計月：小型車每月月租收費3，000元 計月：大型車每月月租收費5，000元 機車：免費","la":23.013079,"lo":120.224648},{"n":"大道停6停車場","a":"臺南市北區和緯路與北門路口","d":"北區","t":"06-2210036","b":0,"c":56,"m":0,"e":3,"h":"24小時","f":"每小時20元","la":23.009284,"lo":120.215714},{"n":"新建路停車場","a":"臺南市南區新建路與新建路3巷口","d":"南區","t":"06-2289846","b":0,"c":91,"m":0,"e":6,"h":"24小時","f":"每小時20元","la":22.976035,"lo":120.185684},{"n":"運河路(第一區)停車場","a":"臺南市安平區運河路9號對面","d":"安平區","t":"06-2289846","b":0,"c":159,"m":62,"e":8,"h":"24小時","f":"每小時20元，機車免費","la":22.998842,"lo":120.162509},{"n":"德光公園停車場","a":"臺南市東區崇德一街16號對面","d":"東區","t":"06-2096898","b":0,"c":20,"m":0,"e":1,"h":"24小時","f":"臨停：每小時20元。(以半小時10元計收，停車時數未滿半小時，以半小時10元計算收費。) 月繳優惠：每月3，000元。","la":22.980199,"lo":120.21968},{"n":"崇明五街停車場","a":"臺南市東區崇明五街34號旁","d":"東區","t":"06-2096898","b":0,"c":28,"m":20,"e":1,"h":"24小時","f":"臨停：每小時20元。(以半小時10元計收，停車時數未滿半小時，以半小時10元計算收費。) 月繳優惠：每月3，000元。","la":22.979915,"lo":120.21718},{"n":"崇明E6停車場","a":"臺南市東區崇明路與崇興路交叉路口","d":"東區","t":"06-2096898","b":0,"c":115,"m":0,"e":3,"h":"24小時","f":"臨停：每小時20元。(以半小時10元計收，停車時數未滿半小時，以半小時10元計算收費。) 月繳優惠：每月3，000元。","la":22.968858,"lo":120.22555},{"n":"和平公園停車場","a":"臺南市東區文化路100號和平里活動中心旁","d":"東區","t":"06-2096898","b":0,"c":90,"m":0,"e":4,"h":"24小時","f":"臨停：每小時20元。(以半小時10元計收，停車時數未滿半小時，以半小時10元計算收費。) 月繳優惠：每月3，000元。","la":22.976978,"lo":120.23217},{"n":"西門健康立體停車場","a":"臺南市南區西門路一段469號","d":"南區","t":"06-2096898","b":0,"c":91,"m":16,"e":10,"h":"24小時收費","f":"臨停：每小時20元。(以半小時10元計收，停車時數未滿半小時，以半小時10元計算收費。) 月繳優惠：每月3，000元。","la":22.981826,"lo":120.197392},{"n":"萬昌街停車場","a":"臺南市中西區萬昌街85號對面","d":"中西區","t":"06-2096898","b":0,"c":27,"m":0,"e":1,"h":"24小時","f":"臨停：每小時20元。(以半小時10元計收，停車時數未滿半小時，以半小時10元計算收費。) 月繳優惠：每月3，000元。","la":22.991124,"lo":120.210407},{"n":"環河街停車場","a":"臺南市中西區環河街62號旁","d":"中西區","t":"06-2096898","b":0,"c":34,"m":0,"e":2,"h":"24小時","f":"臨停：每小時20元。(以半小時10元計收，停車時數未滿半小時，以半小時10元計算收費。) 月繳優惠：每月3，000元。","la":22.993147,"lo":120.192058},{"n":"尚頂停車場","a":"臺南市永康區中華路1010號旁","d":"永康區","t":"06-2096898","b":0,"c":151,"m":29,"e":4,"h":"24小時","f":"臨停：小型車每小時20元。(以半小時10元計收，停車時數未滿半小時，以半小時10元計算收費。)機車停車免收費。 月繳優惠：每月3，000元。","la":23.022032,"lo":120.220905},{"n":"賢北街停車場","a":"臺南市北區賢北街108號旁","d":"北區","t":"06-2096898","b":0,"c":53,"m":66,"e":3,"h":"24小時","f":"臨停：小型車每小時20元。(以半小時10元計收，停車時數未滿半小時，以半小時10元計算收費。)機車停車免收費。 月繳優惠：每月3，000元。","la":23.008854,"lo":120.182968},{"n":"運河星鑽停車場","a":"臺南市中西區府前一路與金華新路交叉口","d":"中西區","t":"06-2210036","b":0,"c":28,"m":17,"e":1,"h":"24小時","f":"汽車：每小時20元 機車：免費","la":22.994312,"lo":120.18852},{"n":"民生路停車場","a":"臺南市中西區民生路二段400巷西側","d":"中西區","t":"06-2087743","b":0,"c":124,"m":56,"e":4,"h":"24小時","f":"汽車：20元/時 機車：免費","la":22.997925,"lo":120.188223},{"n":"五妃街南側停車場(宜舍企業股份有限公司營運)","a":"臺南市中西區五妃街69號旁(近府連路交叉口)","d":"中西區","t":"06-2096898","b":0,"c":61,"m":34,"e":0,"h":"24小時","f":"每小時20元，逾1小時以上如不逾30分鐘者，以半小時計算，如逾30分鐘以上者，以1小時計算，當日最高240元。月租：小型車每月3，000元。 機車免費","la":22.982396,"lo":120.209069},{"n":"五妃街北側停車場(宜舍企業股份有限公司營運)","a":"臺南市中西區五妃街60-64號旁(近府連路交叉口)","d":"中西區","t":"06-2096898","b":0,"c":49,"m":0,"e":6,"h":"24小時收費","f":"每小時20元，逾1小時以上如不逾30分鐘者，以半小時計算，如逾30分鐘以上者，以1小時計算，當日最高240元。月租：小型車每月3，000元。","la":22.982544,"lo":120.209087},{"n":"東橋五路停車場(委由日月亭股份有限公司經營)","a":"臺南市永康區東橋五路與東橋十二街交叉口","d":"永康區","t":"062096898","b":0,"c":58,"m":67,"e":3,"h":"24H","f":"每小時20元","la":23.024242,"lo":120.234037},{"n":"東橋十一路停車場(委由日月亭股份有限公司經營)","a":"臺南市永康區東橋十一路與東橋十街交叉口","d":"永康區","t":"062096898","b":0,"c":78,"m":264,"e":4,"h":"24H","f":"汽車每小時20元，機車免費","la":23.025376,"lo":120.23703},{"n":"大學路(社E1)停車場(台灣國際開發事業有限公司營運)","a":"臺南市東區育樂街66巷及大學路交叉口","d":"東區","t":"06-2087743","b":0,"c":57,"m":0,"e":2,"h":"24小時","f":"20元/時","la":22.996367,"lo":120.215784},{"n":"德光里活動中心停車場","a":"臺南市東區崇德路德光里活動中心旁附設停車場","d":"東區","t":"2141798","b":0,"c":27,"m":26,"e":4,"h":"08:00-20:00","f":"小型車20元/時 機車免費","la":22.979957,"lo":120.219151},{"n":"龍山里臨時停車場(第一區)","a":"臺南市東區東門路二段158巷","d":"東區","t":"2138172","b":0,"c":22,"m":0,"e":2,"h":"08:00-20:00","f":"20元/時","la":22.984126,"lo":120.220115},{"n":"運河路(第二區)停車場","a":"臺南市安平區運河路(金城里活動中心旁)","d":"安平區","t":"0800779979","b":7,"c":75,"m":9,"e":0,"h":"24小時","f":"每小時20元，機車及大型車免費","la":22.996402,"lo":120.159702},{"n":"小橋公園停車場","a":"臺南市永康區東橋三路與東橋八街交叉口","d":"永康區","t":"062096898","b":0,"c":40,"m":0,"e":2,"h":"24H","f":"20元/時","la":23.021144,"lo":120.233703},{"n":"崇善里活動中心停車場","a":"臺南市東區仁和路70巷內","d":"東區","t":"062096898","b":0,"c":20,"m":17,"e":1,"h":"24H","f":"汽車：20元/時 機車：免費","la":22.975473,"lo":120.229694},{"n":"水萍塭公園地下停車場","a":"臺南市南區夏林路客家文化會館旁","d":"南區","t":"06-2235311","b":0,"c":362,"m":0,"e":19,"h":"24小時","f":"每小時20元，機車免費","la":22.985684,"lo":120.194565},{"n":"長榮崇明停車場(日月亭股份有限公司營運)","a":"臺南市東區長榮路一段與長榮路一段15巷交叉口","d":"東區","t":"06-209-6898","b":0,"c":16,"m":11,"e":1,"h":"24小時","f":"臨停：小型車20元/時","la":22.982578,"lo":120.216159},{"n":"東橋八街停車場(委由日月亭股份有限公司經營)","a":"臺南市永康區東橋八街與東橋三路口","d":"永康區","t":"062096898","b":0,"c":91,"m":0,"e":5,"h":"24小時","f":"依現場公告規範為主","la":23.020744,"lo":120.233519},{"n":"新市國小地下停車場","a":"臺南市新市區中興路1號B1","d":"新市區","t":"06-5898549","b":0,"c":161,"m":0,"e":0,"h":"24小時","f":"20/時(第2小時起以半小時計)，當日最高480元 全日月票1，350元 日間月票800元(平日上午7時至18時)","la":23.078299,"lo":120.2953306},{"n":"保華路停車場","a":"臺南市仁德區保華路與二空路交界(二空郵局旁)","d":"仁德區","t":"","b":0,"c":67,"m":0,"e":3,"h":"24小時","f":"每小時20元","la":22.958322,"lo":120.222962},{"n":"大臺南會展中心停車場","a":"臺南市歸仁區歸仁十二路3號(武東段276地號)","d":"歸仁區","t":"063033456","b":0,"c":550,"m":466,"e":0,"h":"24小時","f":"小型車：40，電動小型車60，月租：6000 機車：20/次，月租600","la":22.920313,"lo":120.286178},{"n":"臺南圖書總館地下停車場","a":"臺南市永康區康橋大道255號B2","d":"永康區","t":"06-2087743","b":0,"c":117,"m":177,"e":0,"h":"24小時","f":"小型車：30/時；月租4500 機車：30/次 其他月租或優惠依現場公告為主","la":23.024755,"lo":120.237674},{"n":"德祥街停車場","a":"臺南市東區德祥街100號對面，德祥街與德昌二街交叉口","d":"東區","t":"06-2992256","b":0,"c":80,"m":0,"e":4,"h":"24小時","f":"每小時20元","la":22.967387,"lo":120.23711},{"n":"新建路44巷停車場","a":"臺南市南區新建路與新建路44巷路口(開南公園旁)","d":"南區","t":"06-2992256","b":0,"c":106,"m":29,"e":0,"h":"24小時","f":"小型車每小時20元 機車免收費","la":22.965361,"lo":120.185217},{"n":"新和東路停車場","a":"臺南市南區新和東路、鹽埕圖書館後方","d":"南區","t":"06-2992256","b":0,"c":49,"m":0,"e":0,"h":"24小時","f":"每小時20元","la":22.96758,"lo":120.187302},{"n":"育平七街60巷停車場","a":"臺南市安平區育平七街60巷、安億路停車場後方","d":"安平區","t":"06-2992256","b":0,"c":44,"m":266,"e":0,"h":"24小時","f":"每小時20元","la":22.996852,"lo":120.165331},{"n":"青年路立體停車場","a":"臺南市東區青年路328號","d":"東區","t":"06-2992256","b":0,"c":200,"m":43,"e":0,"h":"24小時","f":"小型車每小時20元 機車每次20元","la":22.991332,"lo":120.213709},{"n":"臺南文化中心立體停車場","a":"臺南市東區崇明路386號","d":"東區","t":"06-2992256","b":0,"c":211,"m":142,"e":0,"h":"24小時","f":"小型車：臨停每小時30元，平日入場24小時內最高上限360元，假日入場24小時內最高上限480元(停車時數未滿1小時者，以1小時計費。停車時數逾1小時以上，如不逾30分鐘者，以半小時計費；如逾30分鐘以上者，以1小時計費)。 機車：每次20元，當次入場24小時內最高收費20元。","la":22.975635,"lo":120.221203},{"n":"北區成德里立體停車場","a":"臺南市北區台南市北區立賢路一段499巷10號","d":"北區","t":"06-2992256","b":0,"c":216,"m":33,"e":0,"h":"24小時","f":"1.小型車：一般時段每小時20元，週四、六、日18:00-24:00每小時30元，平日入場24小時內最高360元，假日入場24小時內最高480元。 2.機車：每次20元，當次入場24小時內最高20元。","la":23.008711,"lo":120.202871},{"n":"建平十二街路外停車場","a":"臺南市安平區建平十二街與府前四街交叉口","d":"安平區","t":"2992256","b":0,"c":72,"m":0,"e":0,"h":"24小時","f":"每小時20元，平日入場24小時內最高240元，假日入場24小時內最高360元。","la":22.994963,"lo":120.184712},{"n":"崇善路龍山停車場(全國專業開發管理股份有限公司營運)","a":"臺南市東區崇善路51號旁(竹篙厝段1678-66(部分)、1679-3、1680(部分)地號","d":"東區","t":"06-2992256","b":0,"c":157,"m":25,"e":0,"h":"24小時","f":"小型車：臨停每小時20元，平日入場24小時內最高上限240元，假日入場24小時內最高上限360元(停車時數未滿1小時者，以1小時計費。停車時數逾1小時以上，如不逾30分鐘者，以半小時計費；如逾30分鐘以上者，以1小時計費)。月租月繳3000元、季繳8100元。 機車：免費","la":22.982593,"lo":120.221534},{"n":"新建路53巷路外停車場","a":"臺南市南區鹽埕廣真宮前","d":"南區","t":"2992256","b":0,"c":29,"m":0,"e":0,"h":"24小時","f":"每小時20元，入場每6小時最高30元，入場24小時內最高120元。","la":22.966379,"lo":120.186705},{"n":"鹽埕路159巷停車場","a":"臺南市南區鹽埕北極殿後方","d":"南區","t":"2992256","b":0,"c":55,"m":0,"e":0,"h":"24小時","f":"每小時20元，入場每6小時最高30元，入場24小時內最高120元。","la":22.968989,"lo":120.1874},{"n":"正生公園地下停車場","a":"臺南市中西區中華西路二段32號","d":"中西區","t":"06-2981896","b":0,"c":577,"m":0,"e":0,"h":"24小時收費","f":"臨停：小型車每小時20元 月租：小型車每月2，400元，里民(大涼里、建平里)月繳優惠1600元","la":22.9912361110806,"lo":120.18716789362527},{"n":"海安路地下停車場","a":"臺南市中西區海安路一段188號B1及B2","d":"中西區","t":"0800-208-333，06-2289846","b":0,"c":1036,"m":0,"e":52,"h":"24小時","f":"平日：第1個小時20元，之後每半小時10元；當日收費上限200元。 假日：第1個小時30元，之後每半小時15元；當日收費上限300元。 月繳優惠(停車費用)：每月2500元。 電動車充電費率(慢充7kW)：每分鐘1元(未滿1分鐘以1分鐘計，未滿1元小數點以下四捨五入)，停車費另計。","la":22.991037,"lo":120.195617},{"n":"麻豆市五停車場","a":"臺南市麻豆區中正路80號（保安段347地號）","d":"麻豆區","t":"06-5706776","b":0,"c":90,"m":0,"e":2,"h":"24小時","f":"前30分鐘免費，20/時，當日上限150元 年租(一般)15000元、(會員)10000元、(代表)6000元 充電樁：慢充(7kw)每度7.5元(未滿1元四捨五入計) 其他月租或優惠依現場公告為主","la":23.18557,"lo":120.249703},{"n":"楠西區都市計畫停二立體停車場","a":"臺南市楠西區民生路12號","d":"楠西區","t":"","b":0,"c":41,"m":98,"e":0,"h":"08:00-20:00","f":"汽車：臨停20元/時。月租里民500元/月；一般3000元/月。 機車：臨停10元/時。月租里民300元/月；一般1500元/月。","la":null,"lo":null},{"n":"城市車旅永康中華站停車場","a":"臺南市永康區華興街77號","d":"永康區","t":"312-1033","b":0,"c":289,"m":0,"e":0,"h":"24小時","f":"20/時，當日最高200","la":23.000707,"lo":120.237698},{"n":"城市車旅永康復國站停車場","a":"臺南市永康區復國一路150巷26號旁","d":"永康區","t":"0800208333","b":0,"c":39,"m":0,"e":0,"h":"24小時","f":"20/時，當日最高120 其他月租或優惠依現場公告為主","la":23.005257,"lo":120.247223},{"n":"竑穗成功大學醫學中心附屬停車場","a":"臺南市北區勝利路138號","d":"北區","t":"0800-208333","b":0,"c":61,"m":64,"e":0,"h":"24小時","f":"汽車：第1小時50元，爾後每半小時加收25元；(24小時內最高收費600)。 機車：20/次","la":23.002903,"lo":120.219942},{"n":"健康路停車場","a":"臺南市南區健康路二段533巷6號對面","d":"南區","t":"07-3388177、0800779979","b":0,"c":107,"m":0,"e":0,"h":"24小時","f":"臨停：20元/時(停車未滿1小時者，以1小時計費；停車逾1小時以上，以半小時計費)。 月繳優惠：2，500元。","la":22.98204,"lo":120.182718},{"n":"鹽埕路停車場","a":"臺南市南區鹽埕路291巷及鹽埕路口","d":"南區","t":"07-3388177、0800779979","b":0,"c":48,"m":0,"e":0,"h":"24小時","f":"臨停：20元/時(停車未滿1小時者，以1小時計費；停車逾1小時以上，以半小時計費)。 月繳優惠：2，500元。","la":22.971243,"lo":120.190218},{"n":"關聖里停車場","a":"臺南市東區裕平路39號旁","d":"東區","t":"07-3388177、0800779979","b":0,"c":59,"m":0,"e":0,"h":"24小時","f":"臨停：20元/時(停車未滿1小時者，以1小時計費；停車逾1小時以上，以半小時計費)。 月繳優惠：1800元。","la":22.985058,"lo":120.240714},{"n":"全之駐國立臺南生活美學館停車場","a":"臺南市中西區臺南市中西區府前路二段301號","d":"中西區","t":"06-2992256","b":0,"c":162,"m":0,"e":4,"h":"24小時","f":"平日每小時20元(當日收費上限120元)，假日每小時30元(當日最高上限200元) 身障前4小時免費，第5小時起半價 一般月租2800元，身障月租1400元 充電費：慢充(7kw)每度7元。  其他優惠及月租依現場公告為主","la":22.99223959226094,"lo":120.1876350944377},{"n":"博客停車場開發股份有限公司台南轉運站停車場","a":"臺南市北區公園路291號（忠義段59、62地號等2筆部分土地）","d":"北區","t":"02-29488889","b":0,"c":179,"m":529,"e":0,"h":"24小時","f":"汽車：20/時(以半小時計)，當日最高100元。身障半價 月租：3000 機車：10/時(以半小時計)，當日上限30元、1500/月","la":23.002173,"lo":120.208229},{"n":"新興新建停車場","a":"臺南市南區新興路與新建路路口","d":"南區","t":"0903135731","b":0,"c":247,"m":0,"e":0,"h":"24小時","f":"臨停每小時20元(以30分鐘10元計收)","la":22.97449,"lo":120.185542},{"n":"府前路市政園區路外停車場","a":"臺南市安平區永華路2段6號市府北面臨府前路廣場","d":"安平區","t":"06-2138172","b":0,"c":63,"m":0,"e":6,"h":"08:00-20:00","f":"(一)上班時段：洽公民眾上班日，前1小時免，第2小時起，每小時20元，每日最高收費100元(收費時間8時至18時)。 (二)非上班時段:一般民眾，以每小時20元計收(星期一至星期五18時至22時，例假日及國定假日為8時至22時)。","la":22.992667,"lo":120.185057},{"n":"高鐵停三路外停車場","a":"臺南市歸仁區綠園街-歸仁五路路口東側","d":"歸仁區","t":"2138172","b":0,"c":75,"m":0,"e":0,"h":"08:00-20:00","f":"每小時20元，每日收費上限100元，換格位重新開單計費。","la":22.929906,"lo":120.285985},{"n":"高鐵停四路外停車場","a":"臺南市歸仁區歸仁五路-歸仁七路路口兩側","d":"歸仁區","t":"2138172","b":0,"c":36,"m":0,"e":0,"h":"08:00-20:00","f":"每小時20元，每日收費上限100元，換格位重新開單計費。","la":22.928947,"lo":120.2865},{"n":"高鐵停五路外停車場","a":"臺南市歸仁區歸仁五路-歸仁七路路口兩側","d":"歸仁區","t":"2138172","b":0,"c":36,"m":0,"e":2,"h":"08:00-20:00","f":"每小時20元，每日收費上限100元，換格位重新開單計費。","la":22.928077,"lo":120.286903},{"n":"高鐵停六路外停車場","a":"臺南市歸仁區歸仁六路-歸仁八路路口兩側","d":"歸仁區","t":"2138172","b":0,"c":44,"m":0,"e":2,"h":"08:00-20:00","f":"每小時20元，每日收費上限100元，換格位重新開單計費。","la":22.928314,"lo":120.282376},{"n":"高鐵停七路外停車場","a":"臺南市歸仁區歸仁八路-歸仁十路路口兩側","d":"歸仁區","t":"2138172","b":0,"c":38,"m":0,"e":0,"h":"08:00-20:00","f":"每小時20元，每日收費上限100元，換格位重新開單計費。","la":22.927365,"lo":120.282901},{"n":"高鐵停八路外停車場","a":"臺南市歸仁區歸仁八路-歸仁十路路口兩側","d":"歸仁區","t":"2138172","b":0,"c":36,"m":0,"e":2,"h":"08:00-20:00","f":"每小時20元，每日收費上限100元，換格位重新開單計費。","la":22.926555,"lo":120.283341}]</script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const load=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
+const MAPS={
+  google:{n:'Google 地圖',u:q=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q)},
+  apple:{n:'Apple 地圖',u:q=>'https://maps.apple.com/?q='+encodeURIComponent(q)}
+};
+let mp=load('pk_map','google');if(!MAPS[mp])mp='google';
+const maps=q=>MAPS[mp].u(q);
+const pad=n=>String(n).padStart(2,'0');
+const hm=d=>pad(d.getHours())+':'+pad(d.getMinutes());
+
+/* 標題動畫 */
+const hv=$('#hv');
+function hvEnd(){$('#hvSkip').hidden=true;$('#hvReplay').hidden=false}
+function hvStart(){$('#hvSkip').hidden=false;$('#hvReplay').hidden=true}
+hv.addEventListener('timeupdate',()=>{if(hv.duration&&hv.currentTime>=hv.duration-0.3)hvEnd()});
+hv.addEventListener('ended',hvEnd);
+hv.addEventListener('error',hvEnd);
+$('#hvSkip').addEventListener('click',()=>{try{hv.pause();if(hv.duration)hv.currentTime=hv.duration-0.05}catch(e){}hvEnd()});
+$('#hvReplay').addEventListener('click',()=>{hvStart();try{hv.currentTime=0;const p=hv.play();if(p)p.catch(hvEnd)}catch(e){hvEnd()}});
+try{const p=hv.play();if(p&&p.catch)p.catch(hvEnd)}catch(e){hvEnd()}
+setTimeout(()=>{if(hv.paused&&!hv.ended&&hv.currentTime<0.1)hvEnd()},2500);
+/* 分頁 */
+const show=v=>{document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id===v));document.querySelectorAll('.tabs button').forEach(b=>{if(b.dataset.v===v)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});save('pk_tab',v);scrollTo(0,0)};
+document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>show(b.dataset.v)));
+
+/* 車種 */
+let veh=load('pk_veh','car');
+const VQ={car:{lot:'停車場',road:'路邊停車格',name:'汽車'},moto:{lot:'機車停車場',road:'機車停車格',name:'機車'}};
+const FILTERS=[['free','免費'],['24h','24小時'],['indoor','室內／立體'],['ev','充電樁'],['month','月租'],['cheap','平價']];
+const FQ={free:'免費',['24h']:'24小時',indoor:'室內',ev:'充電樁',month:'月租',cheap:'便宜'};
+let fsel=new Set(load('pk_f',[]));
+const gmap=q=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q);
+const lineUrl=t=>'https://line.me/R/msg/text/?'+encodeURIComponent(t);
+const DIC={fuel:'<path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M3 21h12M4 10h10M14 8l3 3v6a1.5 1.5 0 0 0 3 0V9l-3-3"/>',ev:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',wash:'<path d="M5 17h14l-1.5-5h-11zM7 17v2M17 17v2M8 8c0-1.5 1-2.5 1-2.5S10 6.5 10 8a1 1 0 0 1-2 0zM14 7c0-1.5 1-2.5 1-2.5S16 5.5 16 7a1 1 0 0 1-2 0z"/>',wc:'<circle cx="7" cy="4.5" r="1.8"/><circle cx="17" cy="4.5" r="1.8"/><path d="M5 22v-6H4l1-7h4l1 7H9v6M15 22V9h4v13M12 3v19"/>'};
+function renderDrive(){
+  const it=[['fuel','加油站','加油站'],['ev',veh==='car'?'充電站':'換電站',veh==='car'?'電動車充電站':'電動機車 換電站'],['wash','洗車',veh==='car'?'洗車':'機車 洗車'],['wc','公廁','公共廁所']];
+  $('#drive').innerHTML=it.map(([k,t,q])=>`<a href="${esc(maps(q))}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${DIC[k]}</svg>${t}</a>`).join('');
+}
+function renderQuick(){
+  renderDrive();
+  const v=VQ[veh];
+  const items=[
+    {q:v.lot,b:'附近'+v.lot,s:'依距離列出，可看評價與營業時間',main:1},
+    {q:v.road,b:'附近路邊停車格',s:'馬路邊畫線的停車格'},
+    {q:'24小時 '+v.lot,b:'24 小時',s:'深夜也能停'},
+    {q:'免費 '+v.lot,b:'免費停車',s:'公有或免費路段'},
+    {q:(veh==='car'?'室內停車場':'機車 室內停車'),b:'室內／立體',s:'下雨天不淋濕'},
+    {q:(veh==='car'?'電動車充電站 停車':'電動機車 充電 換電站'),b:veh==='car'?'充電停車':'充電／換電',s:'電動車用'}
+  ];
+  $('#quick').innerHTML=items.map(i=>`<a class="qk${i.main?' main':''}" href="${esc(maps(i.q))}" target="_blank" rel="noopener"><b>${esc(i.b)}</b><span>${esc(i.s)}</span></a>`).join('');
+  $('#vCar').setAttribute('aria-pressed',veh==='car');$('#vMoto').setAttribute('aria-pressed',veh==='moto');
+  updDest();
+}
+function renderFilters(){
+  $('#filters').innerHTML=FILTERS.map(([k,t])=>`<button class="chip" data-k="${k}" aria-pressed="${fsel.has(k)}">${t}</button>`).join('');
+}
+$('#filters').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const k=b.dataset.k;fsel.has(k)?fsel.delete(k):fsel.add(k);save('pk_f',[...fsel]);renderFilters();updDest()});
+function destQuery(){
+  const f=[...fsel].map(k=>FQ[k]).join(' ');
+  const d=$('#dest').value.trim();
+  return (f?f+' ':'')+VQ[veh].lot+(d?(mp==='google'?' near ':' ')+d:'');
+}
+function updDest(){const q=destQuery();$('#goDest').href=maps(q);$('#destHint').textContent='會搜尋：'+q;save('pk_dest',$('#dest').value)}
+$('#dest').value=load('pk_dest','');
+$('#dest').addEventListener('input',updDest);
+$('#vCar').addEventListener('click',()=>{veh='car';save('pk_veh',veh);renderQuick()});
+$('#vMoto').addEventListener('click',()=>{veh='moto';save('pk_veh',veh);renderQuick()});
+
+/* 我停在哪 */
+let photo='';
+let spots=load('pk_spots',[]);
+const navUrl=s=>/^https?:\/\//i.test(s.place)?s.place:maps(s.place);
+const fmt=t=>{const d=new Date(t);return (d.getMonth()+1)+'/'+d.getDate()+' '+hm(d)};
+function since(t){const m=Math.floor((Date.now()-t)/60000);if(m<60)return m+' 分鐘前';const h=Math.floor(m/60);return h<24?h+' 小時 '+(m%60)+' 分前':Math.floor(h/24)+' 天前'}
+function renderSpot(){
+  const s=spots[0];
+  if(!s||s.done){$('#spotNow').innerHTML='<div class="card empty">目前沒有記錄中的車位</div>'}
+  else{
+    const extra=[s.floor&&'樓層 '+s.floor,s.no&&'格號 '+s.no].filter(Boolean).join('・');
+    $('#spotNow').innerHTML=`<div class="spot"><div class="t">${esc(VQ[s.veh]?.name||'')}・停於 ${esc(fmt(s.t))}（${esc(since(s.t))}）</div><div class="p">${esc(/^https?:/i.test(s.place)?'已存地圖位置':s.place)}</div>${extra?`<div class="meta">${esc(extra)}</div>`:''}${s.memo?`<div class="meta">${esc(s.memo)}</div>`:''}${s.photo?`<img src="${esc(s.photo)}" alt="停車位置照片">`:''}<div class="row" style="margin-top:12px"><a class="btn" href="${esc(navUrl(s))}" target="_blank" rel="noopener">導航回車子</a><button class="btn ghost" id="sDone" style="color:#fff;border-color:#5b636b">已取車</button></div><a class="sline" href="${esc(lineUrl(['我的'+(VQ[s.veh]?.name||'車')+'停在這裡：',/^https?:/i.test(s.place)?'':s.place,extra,s.memo,'停車時間：'+fmt(s.t),'導航：'+(/^https?:\/\//i.test(s.place)?s.place:gmap(s.place))].filter(Boolean).join('\n')))}" target="_blank" rel="noopener">用 LINE 傳給家人朋友</a><button class="sdel" id="sDel">刪除這筆</button></div>`;
+    $('#sDone').addEventListener('click',()=>{spots[0].done=true;spots[0].photo='';save('pk_spots',spots);renderSpot()});
+    $('#sDel').addEventListener('click',e=>{const b=e.currentTarget;if(b.dataset.sure){spots.shift();spots.forEach(x=>x.done=true);save('pk_spots',spots);renderSpot()}else{b.dataset.sure=1;b.textContent='確定刪除這筆停車紀錄？'}});
+  }
+  const h=spots.map((x,i)=>({...x,i})).filter(x=>x.i>0||x.done);
+  $('#hist').innerHTML=h.length?h.map(x=>`<li><b>${esc(/^https?:/i.test(x.place)?'地圖位置':x.place)}</b> ${esc([x.floor,x.no].filter(Boolean).join(' '))}<br><span style="color:var(--mute)">${esc(fmt(x.t))}</span><div class="acts"><a class="a3" href="${esc(navUrl(x))}" target="_blank" rel="noopener">地圖</a><button class="ax" data-hdel="${x.i}">刪除</button></div></li>`).join('')+`<li style="text-align:center"><button class="ax clr" id="hClr">全部清除</button></li>`:'<li class="empty">還沒有紀錄</li>';
+}
+$('#hist').addEventListener('click',e=>{
+  const d=e.target.closest('[data-hdel]'),c=e.target.closest('#hClr');
+  if(d){if(d.dataset.sure){spots.splice(+d.dataset.hdel,1);save('pk_spots',spots);renderSpot()}else{d.dataset.sure=1;d.textContent='確定刪除？'}}
+  if(c){if(c.dataset.sure){spots=spots.filter((x,i)=>i===0&&!x.done);save('pk_spots',spots);renderSpot()}else{c.dataset.sure=1;c.textContent='確定全部清除？'}}
+});
+$('#sPhoto').addEventListener('change',e=>{
+  const f=e.target.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{const img=new Image();img.onload=()=>{const k=Math.min(1,720/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=img.width*k;c.height=img.height*k;c.getContext('2d').drawImage(img,0,0,c.width,c.height);photo=c.toDataURL('image/jpeg',.7);$('#sPrev').src=photo;$('#sPrev').style.display='block';$('#photoLbl').textContent='換一張照片'};img.src=r.result};
+  r.readAsDataURL(f);
+});
+$('#sSave').addEventListener('click',()=>{
+  const place=$('#sPlace').value.trim();
+  if(!place&&!photo){$('#sPlace').focus();$('#sPlace').placeholder='請填地點或拍張照片';return}
+  const s={place:place||'（看照片）',floor:$('#sFloor').value.trim(),no:$('#sNo').value.trim(),memo:$('#sMemo').value.trim(),photo,veh,t:Date.now()};
+  spots.forEach(x=>{x.photo=''});
+  spots.unshift(s);spots=spots.slice(0,10);
+  if(!save('pk_spots',spots)){s.photo='';save('pk_spots',spots)}
+  ['#sPlace','#sFloor','#sNo','#sMemo'].forEach(i=>$(i).value='');photo='';$('#sPrev').style.display='none';$('#photoLbl').textContent='拍照或選一張照片';
+  renderSpot();scrollTo(0,0);
+});
+
+/* 計時 */
+let T=load('pk_timer',null),ac=null,rang={};
+try{const lm=localStorage.getItem('pk_tmin');if(lm)$('#tMin').value=lm;const lw=localStorage.getItem('pk_twarn');if(lw)$('#tWarn').value=lw}catch(e){}
+$('#tMin').addEventListener('change',()=>{try{localStorage.setItem('pk_tmin',$('#tMin').value)}catch(e){}});
+$('#tWarn').addEventListener('change',()=>{try{localStorage.setItem('pk_twarn',$('#tWarn').value)}catch(e){}});
+function beep(n){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();for(let i=0;i<n;i++){const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=880;o.connect(g);g.connect(ac.destination);const t=ac.currentTime+i*.45;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.4,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.35);o.start(t);o.stop(t+.4)}}catch(e){}}
+function start(){
+  const m=parseInt($('#tMin').value,10);if(!(m>0)){$('#tMin').focus();return}
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}
+  T={start:Date.now(),end:Date.now()+m*60000,warn:parseInt($('#tWarn').value,10)};rang={};save('pk_timer',T);$('#alarm').className='alarm';tick();
+}
+$('#tStart').addEventListener('click',start);
+$('#tStop').addEventListener('click',()=>{T=null;save('pk_timer',null);$('#alarm').className='alarm';tick()});
+$('#alarm').addEventListener('click',()=>{$('#alarm').className='alarm'});
+function tick(){
+  const arc=$('#arc');
+  if(!T){$('#tLeft').textContent='--:--';$('#tEnd').textContent='尚未開始';arc.style.strokeDashoffset=0;return}
+  const left=T.end-Date.now(),tot=T.end-T.start;
+  const a=Math.abs(left),h=Math.floor(a/3600000),m=Math.floor(a%3600000/60000),s=Math.floor(a%60000/1000);
+  $('#tLeft').textContent=(left<0?'+':'')+(h?h+':'+pad(m):pad(m))+':'+pad(s);
+  $('#tEnd').textContent=left<0?'已超時':hm(new Date(T.end))+' 到期';
+  arc.style.strokeDashoffset=276.5*(1-Math.max(0,left)/tot);
+  arc.style.stroke=left<0?'var(--red)':left<T.warn*60000?'var(--yel)':'var(--blue)';
+  if(T.warn&&left<=T.warn*60000&&left>0&&!rang.w){rang.w=1;beep(3);$('#alarm').textContent=`再 ${T.warn} 分鐘就到期了，準備移車或續停（點此關閉）`;$('#alarm').className='alarm on'}
+  if(left<=0&&!rang.e){rang.e=1;beep(6);$('#alarm').textContent='停車時間到了！（點此關閉）';$('#alarm').className='alarm on'}
+}
+if(T&&T.end-Date.now()<0)rang={w:1,e:1};
+setInterval(tick,1000);
+
+/* 停車費 */
+const C=['基隆市','臺北市','新北市','桃園市','新竹市','新竹縣','苗栗縣','臺中市','彰化縣','南投縣','雲林縣','嘉義市','嘉義縣','臺南市','高雄市','屏東縣','宜蘭縣','花蓮縣','臺東縣','澎湖縣','金門縣','連江縣'];
+$('#cities').innerHTML=C.map(c=>`<a href="https://www.google.com/search?q=${encodeURIComponent(c+' 路邊停車費 查詢 繳費')}" target="_blank" rel="noopener">${c}</a>`).join('');
+
+/* 美食 */
+const FOOD=[
+  {q:'美食',b:'附近美食',s:'小吃、餐廳一次看，依距離排',main:1},
+  {q:'小吃',b:'小吃',s:'在地小吃攤、老店'},
+  {q:'餐廳',b:'餐廳',s:'坐下來好好吃一餐'},
+  {q:'早餐店',b:'早餐',s:'早餐店、早午餐'},
+  {q:'宵夜',b:'宵夜',s:'晚上還有開的'},
+  {q:'夜市',b:'夜市',s:'附近的夜市'},
+  {q:'咖啡廳 甜點',b:'咖啡甜點',s:'下午茶、冰品'},
+  {q:'火鍋',b:'火鍋',s:'個人鍋、麻辣鍋'},
+  {q:'便當',b:'便當',s:'快速外帶'}
+];
+const FF=[['cheap','平價'],['open','營業中'],['24h','24小時'],['park','有停車場'],['veg','素食']];
+const FFQ={cheap:'平價',open:'營業中',['24h']:'24小時',park:'有停車場',veg:'素食'};
+let ffs=new Set(load('pk_ff',[]));
+function renderFood(){
+  $('#fquick').innerHTML=FOOD.map(i=>`<a class="qk${i.main?' main':''}" href="${esc(maps(i.q))}" target="_blank" rel="noopener"><b>${esc(i.b)}</b><span>${esc(i.s)}</span></a>`).join('');
+  $('#ffilters').innerHTML=FF.map(([k,t])=>`<button class="chip" data-k="${k}" aria-pressed="${ffs.has(k)}">${t}</button>`).join('');
+  updFood();
+}
+function updFood(){
+  const n=$('#fName').value.trim();
+  const f=[...ffs].map(k=>FFQ[k]).join(' ');
+  const q=(f?f+' ':'')+(n||'美食');
+  $('#fGo').href=maps(q);
+  const pq=VQ[veh].lot+(n?(mp==='google'?' near ':' ')+n:'');
+  $('#fPark').href=maps(pq);
+  $('#fHint').textContent='會搜尋：'+q+'　停車：'+pq;
+  save('pk_fname',$('#fName').value);
+}
+$('#fName').value=load('pk_fname','');
+$('#fName').addEventListener('input',updFood);
+$('#ffilters').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const k=b.dataset.k;ffs.has(k)?ffs.delete(k):ffs.add(k);save('pk_ff',[...ffs]);renderFood()});
+$('#vCar').addEventListener('click',updFood);$('#vMoto').addEventListener('click',updFood);
+
+/* 常用地點 */
+let places=load('pk_places',[]);
+const near=a=>(mp==='google'?' near ':' ')+a;
+function renderPlaces(){
+  $('#places').innerHTML=places.length?places.map((p,i)=>`<li><div class="nm"><b>${esc(p.n)}</b></div><div class="ad">${esc(p.a)}</div><div class="acts"><a class="a1" href="${esc(maps(VQ[veh].lot+near(p.a)))}" target="_blank" rel="noopener">附近停車</a><a class="a2" href="${esc(maps('美食'+near(p.a)))}" target="_blank" rel="noopener">附近美食</a><a class="a3" href="${esc(maps(p.a))}" target="_blank" rel="noopener">導航</a><a class="line" href="${esc(lineUrl(p.n+'：'+p.a+'\n導航：'+gmap(p.a)))}" target="_blank" rel="noopener">LINE</a>${i>0?`<button class="ax" data-up="${i}" aria-label="往上移">上移</button>`:''}<button class="ax" data-del="${i}">刪除</button></div></li>`).join(''):'<li class="empty">還沒有常用地點，點下方新增</li>';
+  $('#plAdd').open=!places.length;
+}
+$('#plSave').addEventListener('click',()=>{
+  const n=$('#plName').value.trim(),a=$('#plAddr').value.trim();
+  if(!a){$('#plAddr').focus();return}
+  places.push({n:n||a,a});save('pk_places',places);$('#plName').value='';$('#plAddr').value='';renderPlaces();$('#plAdd').open=false;
+});
+$('#places').addEventListener('click',e=>{
+  const d=e.target.closest('[data-del]'),u=e.target.closest('[data-up]');
+  if(d){const i=+d.dataset.del;if(d.dataset.sure){places.splice(i,1);save('pk_places',places);renderPlaces()}else{d.dataset.sure=1;d.textContent='確定刪除？'}}
+  if(u){const i=+u.dataset.up;[places[i-1],places[i]]=[places[i],places[i-1]];save('pk_places',places);renderPlaces()}
+});
+
+/* 美食收藏 */
+let favs=load('pk_favs',[]),fvStar=5,fvEdit=-1,favSort=load('pk_favsort','star');
+const stars=n=>'★'.repeat(n)+'☆'.repeat(5-n);
+function renderStars(){$('#fvStars').innerHTML=[1,2,3,4,5].map(n=>`<button type="button" role="radio" aria-checked="${n===fvStar}" aria-label="${n} 顆星" class="${n<=fvStar?'on':''}" data-n="${n}">★</button>`).join('')}
+$('#fvStars').addEventListener('click',e=>{const b=e.target.closest('button');if(b){fvStar=+b.dataset.n;renderStars()}});
+function renderFavs(){
+  document.querySelectorAll('#favSort .chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===favSort));
+  const q=$('#favQ').value.trim().toLowerCase();
+  let list=favs.map((f,i)=>({...f,i})).filter(f=>!q||(f.n+' '+f.a+' '+f.m).toLowerCase().includes(q));
+  list.sort(favSort==='star'?(a,b)=>b.s-a.s||b.t-a.t:(a,b)=>b.t-a.t);
+  $('#favQ').style.display=favs.length>4?'block':'none';
+  $('#favs').innerHTML=list.length?list.map(f=>{const loc=f.a?f.n+' '+f.a:f.n;return `<li><div class="nm"><b>${esc(f.n)}</b><span class="st" aria-label="${f.s} 顆星">${stars(f.s)}</span></div>${f.a?`<div class="ad">${esc(f.a)}</div>`:''}${f.m?`<div class="ad">${esc(f.m)}</div>`:''}<div class="acts"><a class="a2" href="${esc(maps(loc))}" target="_blank" rel="noopener">導航</a><a class="a1" href="${esc(maps(VQ[veh].lot+near(loc)))}" target="_blank" rel="noopener">附近停車</a><a class="line" href="${esc(lineUrl(['推薦美食：'+f.n+' '+stars(f.s),f.a,f.m,'導航：'+gmap(loc)].filter(Boolean).join('\n')))}" target="_blank" rel="noopener">LINE 分享</a><button class="ax" data-ed="${f.i}">編輯</button><button class="ax" data-del="${f.i}">刪除</button></div></li>`}).join(''):`<li class="empty">${favs.length?'找不到符合的收藏':'還沒有收藏，點下方新增'}</li>`;
+  if(!favs.length)$('#favAdd').open=true;
+}
+function resetFavForm(){fvEdit=-1;fvStar=5;['#fvName','#fvAddr','#fvMemo'].forEach(i=>$(i).value='');$('#fvCancel').style.display='none';$('#favSum').textContent='＋ 新增收藏';$('#fvSave').textContent='儲存收藏';renderStars()}
+$('#fvSave').addEventListener('click',()=>{
+  const n=$('#fvName').value.trim();if(!n){$('#fvName').focus();return}
+  const f={n,a:$('#fvAddr').value.trim(),m:$('#fvMemo').value.trim(),s:fvStar,t:fvEdit>=0?favs[fvEdit].t:Date.now()};
+  if(fvEdit>=0)favs[fvEdit]=f;else favs.push(f);
+  save('pk_favs',favs);resetFavForm();$('#favAdd').open=false;renderFavs();
+});
+$('#fvCancel').addEventListener('click',()=>{resetFavForm();$('#favAdd').open=false});
+$('#favs').addEventListener('click',e=>{
+  const d=e.target.closest('[data-del]'),ed=e.target.closest('[data-ed]');
+  if(d){const i=+d.dataset.del;if(d.dataset.sure){favs.splice(i,1);save('pk_favs',favs);resetFavForm();renderFavs()}else{d.dataset.sure=1;d.textContent='確定刪除？'}}
+  if(ed){const i=+ed.dataset.ed,f=favs[i];fvEdit=i;fvStar=f.s;$('#fvName').value=f.n;$('#fvAddr').value=f.a;$('#fvMemo').value=f.m;$('#fvCancel').style.display='flex';$('#favSum').textContent='編輯收藏';$('#fvSave').textContent='儲存修改';renderStars();$('#favAdd').open=true;$('#favAdd').scrollIntoView({behavior:'smooth',block:'center'})}
+});
+$('#favSort').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b){favSort=b.dataset.s;save('pk_favsort',favSort);renderFavs()}});
+$('#favQ').addEventListener('input',renderFavs);
+$('#fToFav').addEventListener('click',()=>{resetFavForm();$('#fvName').value=$('#fName').value.trim();$('#favAdd').open=true;$('#favAdd').scrollIntoView({behavior:'smooth',block:'center'});(!$('#fvName').value?$('#fvName'):$('#fvMemo')).focus()});
+$('#vCar').addEventListener('click',()=>{renderPlaces();renderFavs()});$('#vMoto').addEventListener('click',()=>{renderPlaces();renderFavs()});
+
+/* 即時空位（TDX 經中繼站） */
+const LC=[['Taipei','臺北市'],['NewTaipei','新北市'],['Taoyuan','桃園市'],['Taichung','臺中市'],['Tainan','臺南市'],['Kaohsiung','高雄市'],['Keelung','基隆市'],['Hsinchu','新竹市'],['HsinchuCounty','新竹縣'],['MiaoliCounty','苗栗縣'],['ChanghuaCounty','彰化縣'],['NantouCounty','南投縣'],['YunlinCounty','雲林縣'],['Chiayi','嘉義市'],['ChiayiCounty','嘉義縣'],['PingtungCounty','屏東縣'],['YilanCounty','宜蘭縣'],['HualienCounty','花蓮縣'],['TaitungCounty','臺東縣'],['PenghuCounty','澎湖縣'],['KinmenCounty','金門縣'],['LienchiangCounty','連江縣']];
+const EP={
+  road:{info:['/v1/Parking/OnStreet/ParkingSegment/City/{c}','/v1/Parking/OnStreet/CurbParkingSegment/City/{c}'],live:['/v1/Parking/OnStreet/ParkingSegmentAvailability/City/{c}','/v1/Parking/OnStreet/CurbSegmentAvailability/City/{c}']},
+  lot:{info:['/v1/Parking/OffStreet/CarPark/City/{c}'],live:['/v1/Parking/OffStreet/ParkingAvailability/City/{c}']}
+};
+let lvMode=load('pk_lvmode','road'),lvUrl=load('pk_lvurl',''),lvCache={};
+let inFrame=false;try{inFrame=window.self!==window.top}catch(e){inFrame=true}
+$('#lvCity').innerHTML=LC.map(([k,n])=>`<option value="${k}">${n}</option>`).join('');
+$('#lvCity').value=load('pk_lvcity','Tainan');
+$('#lvUrl').value=lvUrl;
+$('#lvCity').addEventListener('change',()=>save('pk_lvcity',$('#lvCity').value));
+function lvSeg(){$('#lvRoad').setAttribute('aria-pressed',lvMode==='road');$('#lvLot').setAttribute('aria-pressed',lvMode==='lot')}
+$('#lvRoad').addEventListener('click',()=>{lvMode='road';save('pk_lvmode',lvMode);lvSeg();$('#lvList').innerHTML='';$('#lvStat').textContent=''});
+$('#lvLot').addEventListener('click',()=>{lvMode='lot';save('pk_lvmode',lvMode);lvSeg();$('#lvList').innerHTML='';$('#lvStat').textContent=''});
+lvSeg();
+const base=()=>((lvUrl||'').trim()||(inFrame?'':location.origin+'/api/tdx')).replace(/\/+$/,'');
+$('#lvSave').addEventListener('click',()=>{lvUrl=$('#lvUrl').value.trim();save('pk_lvurl',lvUrl);$('#lvStat').textContent=lvUrl?'已儲存中繼站網址':'已清除中繼站網址';$('#lvSet').open=false});
+async function get(path){const r=await fetch(base()+'?path='+encodeURIComponent(path));const t=await r.text();let j=null;try{j=JSON.parse(t)}catch(e){}return {status:r.status,j,t}}
+function arr(j){if(Array.isArray(j))return j;if(j&&typeof j==='object'){for(const v of Object.values(j))if(Array.isArray(v))return v}return []}
+async function getList(paths,city){let last='';for(const p of paths){const path=p.replace('{c}',city);try{const r=await get(path);if(r.status===200){return {list:arr(r.j),path,upd:r.j&&(r.j.UpdateTime||r.j.SrcUpdateTime)}}last=path+' → '+r.status}catch(e){last=path+' → '+e.message}}throw new Error(last||'沒有資料')}
+function walk(o,fn,d=0){if(!o||typeof o!=='object'||d>4)return;for(const [k,v] of Object.entries(o)){fn(k,v);if(v&&typeof v==='object')walk(v,fn,d+1)}}
+function posOf(o){let la=null,lo=null;walk(o,(k,v)=>{if(la===null&&/Lat$/i.test(k)&&typeof v==='number')la=v;if(lo===null&&/(Lon|Lng)$/i.test(k)&&typeof v==='number')lo=v;if(la===null&&typeof v==='string'&&/^\s*(MULTI)?(POINT|LINESTRING|POLYGON)/i.test(v)){const m=v.match(/(-?\d+\.\d+)\s+(-?\d+\.\d+)/);if(m){lo=+m[1];la=+m[2]}}});return la!==null&&lo!==null?[la,lo]:null}
+function nameOf(o){for(const [k,v] of Object.entries(o)){if(/Name$/i.test(k)&&v){if(typeof v==='string')return v;if(v.Zh_tw)return v.Zh_tw}}return ''}
+function idOf(o){for(const k of ['ParkingSegmentID','CarParkID','SegmentID'])if(o[k]!=null)return String(o[k]);for(const [k,v] of Object.entries(o))if(/ID$/.test(k)&&!/Authority/i.test(k)&&(typeof v==='string'||typeof v==='number'))return String(v);return ''}
+function availOf(o){
+  const want=veh==='car'?1:2;
+  if(Array.isArray(o.Availabilities)&&o.Availabilities.length){
+    const a=o.Availabilities.find(x=>x.SpaceType===want)||o.Availabilities.find(x=>x.SpaceType===0);
+    if(a)return {av:a.AvailableSpaces,tot:a.NumberOfSpaces??a.TotalSpaces};
+    let av=0,tot=0;o.Availabilities.forEach(x=>{if(x.AvailableSpaces>0)av+=x.AvailableSpaces;tot+=(x.NumberOfSpaces??x.TotalSpaces??0)});return {av,tot};
+  }
+  return {av:o.AvailableSpaces,tot:o.TotalSpaces??o.NumberOfSpaces};
+}
+function dist(a,b){const R=6371000,r=Math.PI/180,dLa=(b[0]-a[0])*r,dLo=(b[1]-a[1])*r;const s=Math.sin(dLa/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(s))}
+const fmtD=m=>m<1000?Math.round(m/10)*10+' 公尺':(m/1000).toFixed(1)+' 公里';
+function myPos(){return new Promise(res=>{if(!navigator.geolocation)return res(null);navigator.geolocation.getCurrentPosition(p=>res([p.coords.latitude,p.coords.longitude]),()=>res(null),{enableHighAccuracy:true,timeout:10000,maximumAge:60000})})}
+$('#lvGo').addEventListener('click',async()=>{
+  const st=$('#lvStat'),ul=$('#lvList');ul.innerHTML='';
+  if(inFrame){st.textContent='即時空位要在 App 版（你自己的 Netlify 網址）才能用；在 Claude 裡面打開時無法連線和定位。';return}
+  if(!base()){st.textContent='請先在下方「中繼站設定」填入 Cloudflare 中繼站網址。';$('#lvSet').open=true;return}
+  const city=$('#lvCity').value,cn=LC.find(x=>x[0]===city)[1];
+  st.textContent='定位中…';const me=await myPos();
+  st.textContent='讀取'+cn+(lvMode==='road'?'路邊停車格':'停車場')+'資料中…';
+  try{
+    const ck=lvMode+city;
+    if(!lvCache[ck])lvCache[ck]=await getList(EP[lvMode].info,city);
+    const info=lvCache[ck],live=await getList(EP[lvMode].live,city);
+    const map={};info.list.forEach(o=>{map[idOf(o)]=o});
+    let rows=live.list.map(o=>{const i=map[idOf(o)]||{};const p=posOf(i)||posOf(o);const a=availOf(o);return {n:nameOf(i)||nameOf(o)||'未命名路段',p,av:a.av,tot:a.tot,d:me&&p?dist(me,p):null}}).filter(r=>typeof r.av==='number');
+    if(!rows.length){st.textContent=cn+'目前在 TDX 沒有'+(lvMode==='road'?'路邊停車格':'停車場')+'的即時空位資料。';return}
+    if(me)rows=rows.filter(r=>r.d!==null).sort((a,b)=>a.d-b.d);else rows.sort((a,b)=>b.av-a.av);
+    rows=rows.slice(0,25);
+    st.textContent=(me?'離你最近的 ':'（沒有取得定位，依空位多寡排序）前 ')+rows.length+' 筆・'+hm(new Date())+' 更新';
+    ul.innerHTML=rows.map(r=>{const cls=r.av<0?'b-na':r.av===0?'b-full':r.av<=3?'b-few':'b-ok';const txt=r.av<0?'無資料':r.av===0?'已滿':'剩 '+r.av+' 格';const nav=r.p?maps(r.p[0]+','+r.p[1]):maps(r.n+' '+cn);
+      return `<li><div class="nm"><b>${esc(r.n)}</b><span class="badge ${cls}">${esc(txt)}</span></div><div class="lvMeta">${r.d!==null?esc(fmtD(r.d))+'・':''}${r.tot>0?'共 '+esc(r.tot)+' 格':''}</div><div class="acts"><a class="a3" href="${esc(nav)}" target="_blank" rel="noopener">導航</a></div></li>`}).join('');
+  }catch(e){st.textContent='讀取失敗：'+e.message+'。請按「中繼站設定 → 測試連線」看看。'}
+});
+$('#lvTest').addEventListener('click',async()=>{
+  const dg=$('#lvDiag');dg.hidden=false;
+  if(inFrame){dg.textContent='在 Claude 裡面無法連線，請用 App 版測試。';return}
+  lvUrl=$('#lvUrl').value.trim();save('pk_lvurl',lvUrl);
+  if(!base()){dg.textContent='請先填入中繼站網址';return}
+  const city=$('#lvCity').value,out=[];dg.textContent='測試中…';
+  try{const r=await fetch(base());const j=await r.json();out.push('中繼站：'+(r.ok?'正常':'錯誤 '+r.status)+'・金鑰'+(j.key?'已設定':'未設定'))}catch(e){out.push('中繼站連不上：'+e.message)}
+  for(const m of ['road','lot'])for(const k of ['info','live'])for(const p of EP[m][k]){const path=p.replace('{c}',city);try{const r=await get(path);out.push((r.status===200?'✔ ':'✘ ')+path.replace('/v1/Parking/','')+'  '+r.status+(r.status===200?'・'+arr(r.j).length+' 筆':'・'+(r.t||'').slice(0,80)))}catch(e){out.push('✘ '+path+'  '+e.message)}}
+  dg.textContent=out.join('\n');
+});
+
+/* 臺南公有停車場（內建資料） */
+let TN=[];try{TN=JSON.parse(document.getElementById('tnlots').textContent)}catch(e){}
+const TNF=[['ev','充電樁'],['moto','機車可停'],['h24','24小時'],['cheap','每小時20元內']];
+let tnF=new Set(load('pk_tnf',[])),tnShow=20,tnMe=null,tnAsked=false;
+function cheapRate(f){let m=f.match(/(\d+)\s*元?\s*\/\s*(?:時|小時)/)||f.match(/每小時\s*(?:收費)?\s*(\d+)/)||f.match(/第1(?:個)?小時\s*(\d+)/);if(m)return +m[1];m=f.match(/(\d+)\s*元?\s*\/\s*半小時/)||f.match(/每半小時\s*(\d+)/);if(m)return +m[1]*2;m=f.match(/(\d+)\s*小時\s*(?:1次|一次|\/)?\s*(?:收費)?\s*(\d+)/);if(m)return (+m[2])/(+m[1]);m=f.match(/(?:汽車|小型車)[：:]\s*(\d+)/);if(m)return +m[1];m=f.match(/(\d+)\s*元?\s*\/\s*次/);if(m)return +m[1]/4;return 999}
+TN.forEach(o=>{o.r=cheapRate(o.f)});
+const dCount={};TN.forEach(o=>{if(o.d)dCount[o.d]=(dCount[o.d]||0)+1});
+$('#tnD').innerHTML='<option value="">全部行政區</option>'+Object.entries(dCount).sort((a,b)=>b[1]-a[1]).map(([d,c])=>`<option value="${esc(d)}">${esc(d)}（${c}）</option>`).join('');
+$('#tnD').value=load('pk_tnd','');$('#tnS').value=load('pk_tns',inFrame?'cheap':'near');
+if(inFrame)$('#tnS').querySelector('[value=near]').textContent='離我最近（App 版才有）';
+function renderTnF(){$('#tnF').innerHTML=TNF.map(([k,t])=>`<button class="chip" data-k="${k}" aria-pressed="${tnF.has(k)}">${t}</button>`).join('')}
+async function renderTn(){
+  const q=$('#tnQ').value.trim().toLowerCase(),d=$('#tnD').value,s=$('#tnS').value;
+  let L=TN.filter(o=>(!d||o.d===d)&&(!q||(o.n+o.a).toLowerCase().includes(q))&&(!tnF.has('ev')||o.e>0)&&(!tnF.has('moto')||o.m>0)&&(!tnF.has('h24')||/24/.test(o.h))&&(!tnF.has('cheap')||o.r<=20));
+  if(veh==='moto'&&!tnF.has('moto'))L=L.slice().sort((a,b)=>(b.m>0)-(a.m>0));
+  let note='';
+  if(s==='near'){
+    if(inFrame)note='（在 Claude 裡無法定位，改依價格排序）';
+    else{if(!tnMe&&!tnAsked){tnAsked=true;$('#tnStat').textContent='定位中…';tnMe=await myPos()}if(!tnMe)note='（沒有取得定位，改依價格排序）'}
+  }
+  if(s==='near'&&tnMe){L.forEach(o=>o.dd=o.la?dist(tnMe,[o.la,o.lo]):9e9);L.sort((a,b)=>a.dd-b.dd)}
+  else if(s==='big')L.sort((a,b)=>(veh==='moto'?b.m-a.m:b.c-a.c));
+  else L.sort((a,b)=>a.r-b.r||(b.c-a.c));
+  $('#tnStat').textContent='找到 '+L.length+' 處'+note;
+  const V=L.slice(0,tnShow);
+  $('#tnList').innerHTML=V.length?V.map(o=>{const nav=o.la?maps(o.la+','+o.lo):maps(o.n+' '+o.a);const sp=[o.c?'汽車 '+o.c+' 格':'',o.m?'機車 '+o.m+' 格':'',o.b?'大型車 '+o.b+' 格':'',o.e?'充電樁 '+o.e:''].filter(Boolean).join('・');
+    return `<li><div class="nm"><b>${esc(o.n)}</b>${s==='near'&&tnMe&&o.la?`<span class="lvMeta" style="white-space:nowrap">${esc(fmtD(o.dd))}</span>`:''}</div><div class="ad">${esc(o.a)}</div><div class="ad">${esc(sp)}</div><div class="ad">收費時間：${esc(o.h||'未提供')}</div><div class="ad" style="color:var(--ink)">費率：${esc(o.f||'未提供')}</div><div class="acts"><a class="a3" href="${esc(nav)}" target="_blank" rel="noopener">導航</a><a class="line" href="${esc(lineUrl(o.n+'\n'+o.a+'\n費率：'+(o.f||'未提供')+'\n導航：'+(o.la?gmap(o.la+','+o.lo):gmap(o.n))))}" target="_blank" rel="noopener">LINE</a>${o.t?`<span class="ad" style="align-self:center">電話 ${esc(o.t)}</span>`:''}</div></li>`}).join(''):'<li class="empty">沒有符合條件的停車場</li>';
+  $('#tnMore').style.display=L.length>tnShow?'flex':'none';
+}
+$('#tnQ').addEventListener('input',()=>{tnShow=20;renderTn()});
+$('#tnD').addEventListener('change',()=>{save('pk_tnd',$('#tnD').value);tnShow=20;renderTn()});
+$('#tnS').addEventListener('change',()=>{save('pk_tns',$('#tnS').value);tnShow=20;renderTn()});
+$('#tnF').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const k=b.dataset.k;tnF.has(k)?tnF.delete(k):tnF.add(k);save('pk_tnf',[...tnF]);renderTnF();tnShow=20;renderTn()});
+$('#tnMore').addEventListener('click',()=>{tnShow+=20;renderTn()});
+$('#vCar').addEventListener('click',renderTn);$('#vMoto').addEventListener('click',renderTn);
+
+function renderMapSel(){$('#mapSel').innerHTML=Object.entries(MAPS).map(([k,m])=>`<button class="chip" data-m="${k}" aria-pressed="${k===mp}">${m.n}</button>`).join('')}
+$('#mapSel').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;mp=b.dataset.m;save('pk_map',mp);renderMapSel();renderQuick();renderSpot();renderFood();renderPlaces();renderFavs();renderTn()});
+renderMapSel();renderFilters();renderQuick();renderFood();renderSpot();renderPlaces();renderStars();renderFavs();renderTnF();renderTn();tick();
+show(load('pk_tab','find'));
+}
+</script>
+<script>if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}</script>
+</body>
+</html>
