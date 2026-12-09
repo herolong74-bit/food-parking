@@ -32,8 +32,14 @@ module.exports = async (req, res) => {
   if (!hasKey) return res.status(500).json({ error: '還沒設定 TDX_ID / TDX_SECRET 環境變數' });
   try {
     const url = API + path + '?%24format=JSON';
-    let r = await fetch(url, { headers: { authorization: 'Bearer ' + (await getToken()) } });
-    if (r.status === 401) { token = null; r = await fetch(url, { headers: { authorization: 'Bearer ' + (await getToken()) } }); }
+    const call = async () => fetch(url, { headers: { authorization: 'Bearer ' + (await getToken()) } });
+    let r = await call();
+    if (r.status === 401) { token = null; r = await call(); }
+    // TDX 免費方案有每秒次數限制：遇到 429 等一下再試，最多 2 次
+    for (let i = 0; i < 2 && r.status === 429; i++) {
+      await new Promise(ok => setTimeout(ok, 1200 * (i + 1)));
+      r = await call();
+    }
     const body = await r.text();
     const ttl = /Availability/i.test(path) ? 60 : 3600;
     if (r.ok) res.setHeader('Cache-Control', `public, s-maxage=${ttl}, stale-while-revalidate=${ttl}`);
