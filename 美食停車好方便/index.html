@@ -44,8 +44,9 @@ label.f{display:block;font-size:14px;font-weight:500;margin:10px 0 4px}
 
 <style>
 .hero{background:linear-gradient(180deg,#141a44,#3a2c5c 60%,#2a2f45);padding-top:env(safe-area-inset-top)}
-.vbox{position:relative;max-width:760px;margin:0 auto;aspect-ratio:16/9;container-type:inline-size;overflow:hidden}
+.vbox{position:relative;max-width:760px;margin:0 auto;aspect-ratio:16/9;container-type:inline-size;overflow:hidden;background:#141a44 url(header-end.jpg) center/cover no-repeat}
 .vbox video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.vbox video.off{visibility:hidden}
 
 .vctl{position:absolute;right:1.5cqw;bottom:2cqw;display:flex;gap:6px}
 .vctl button{min-height:34px;padding:4px 12px;border:0;border-radius:999px;background:rgba(0,0,0,.42);color:#fff;font-size:13px;font-weight:700;backdrop-filter:blur(4px)}
@@ -216,6 +217,60 @@ label.f{display:block;font-size:14px;font-weight:500;margin:10px 0 4px}
 </section>
 
 <style>
+.quick.trip .qk.main{background:linear-gradient(120deg,#00b894,#00c2e0,#2f6bff);background-size:200% 200%;animation:flow 8s ease infinite}
+.thermo{display:flex;align-items:center;gap:8px;margin:8px 0 2px}
+.thermo .tb{position:relative;flex:1;max-width:220px;height:12px;border-radius:999px;background:var(--line);margin-left:10px}
+.thermo .tb::before{content:"";position:absolute;left:-10px;top:50%;width:20px;height:20px;border-radius:50%;transform:translateY(-50%);background:var(--tc,#adb5bd);box-shadow:0 0 0 3px var(--card)}
+.thermo .tb i{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:var(--tc,#adb5bd);transition:width .6s}
+.thermo .tl{font-size:13px;font-weight:700;color:var(--tc,var(--mute));white-space:nowrap}
+.t4{--tc:#e03131}.t3{--tc:#f76707}.t2{--tc:#f59f00}.t1{--tc:#1c7ed6}.t0{--tc:#adb5bd}
+.row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.row3 .btn{padding:10px 8px;font-size:15px}
+.wish .done b{text-decoration:line-through;color:var(--mute)}
+.plist.wish .acts .chk{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.plist.wish .done .acts .chk{background:#00b46e;color:#fff;border-color:#00b46e}
+</style>
+<section id="trip" class="view">
+  <h2>旅遊景點</h2>
+  <p class="sub">附近好玩的地方，一鍵導航、順便找停車</p>
+  <div class="quick trip" id="tquick"></div>
+
+  <div class="card" style="margin-top:14px">
+    <h2 style="font-size:18px">2026 熱門新景點</h2>
+    <p class="sub" style="margin-bottom:8px">近一年新開幕、網路討論度高的地方</p>
+    <div class="chips" id="nRegion" style="margin-top:0"></div>
+    <div class="chips" id="nSort" style="margin-top:0"><button class="chip" data-s="hot">依熱度</button><button class="chip" data-s="def">依地區</button></div>
+    <ul class="plist" id="nList"></ul>
+    <p class="note">熱度溫度計＝網路溫度計統計的近一年網路討論則數（前十名）；灰色表示未列入該排行。想看現在人多不多，按「即時人潮」用 Google 地圖查看。<br>整理自食尚玩家、網路溫度計 2026 年的新景點報導。票價、開放時間可能變動，出發前請看官方公告。</p>
+  </div>
+
+  <div class="card" >
+    <h2 style="font-size:18px">指定地區或景點</h2>
+    <label class="f" for="tName">景點名稱或地區</label>
+    <input type="text" id="tName" placeholder="例如：安平古堡、台南、九份">
+    <label class="f">條件</label>
+    <div class="chips" id="tfilters"></div>
+    <div class="row3">
+      <a class="btn" id="tGo" href="#" target="_blank" rel="noopener">搜尋／導航</a>
+      <a class="btn ghost" id="tPark" href="#" target="_blank" rel="noopener">附近停車</a>
+      <a class="btn ghost" id="tFood" href="#" target="_blank" rel="noopener">附近美食</a>
+    </div>
+    <p class="note" id="tHint"></p>
+    <button class="btn ghost" id="tToWish" style="width:100%;margin-top:10px">加入想去清單</button>
+  </div>
+
+  <div class="card">
+    <h2 style="font-size:18px">想去清單</h2>
+    <p class="sub" style="margin-bottom:8px">想去的地方先記下來，去過了打個勾</p>
+    <div class="row" style="margin-bottom:6px">
+      <input type="text" id="wName" placeholder="景點名稱，例如：奇美博物館" style="flex:2">
+      <button class="btn" id="wAdd" style="flex:1">加入</button>
+    </div>
+    <ul class="plist wish" id="wish"></ul>
+  </div>
+</section>
+
+<style>
 .spot{background:var(--road);color:#fff;border-radius:16px;padding:16px;margin-bottom:14px;border-left:8px solid var(--yel)}
 .spot .t{font-size:13px;color:#c9d0d6}
 .spot .p{font-size:22px;font-weight:900;line-height:1.25;margin:4px 0;overflow-wrap:anywhere}
@@ -299,7 +354,7 @@ label.f{display:block;font-size:14px;font-weight:500;margin:10px 0 4px}
 </main>
 
 <style>
-.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(6,1fr);padding-bottom:env(safe-area-inset-bottom);z-index:5}
 .tabs button{min-height:64px;padding:0 2px;border:0;background:transparent;font-size:13px;white-space:nowrap;font-weight:500;color:var(--mute);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 .tabs svg{width:24px;height:24px}
 .tabs button[aria-current=page]{color:var(--blue);font-weight:700}
@@ -312,6 +367,7 @@ label.f{display:block;font-size:14px;font-weight:500;margin:10px 0 4px}
 <nav class="tabs" aria-label="功能">
   <button data-v="find" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>找車位</button>
   <button data-v="food"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 3v8a2 2 0 0 0 2 2v8M5 3v5M9 3v5M17 3c-2 0-3 3-3 6s1 4 3 4v8"/></svg>美食</button>
+  <button data-v="trip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20l5-9 4 6 3-4 6 7z"/><circle cx="16" cy="6" r="2"/></svg>景點</button>
   <button data-v="spot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>我停在哪</button>
   <button data-v="timer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>計時</button>
   <button data-v="fee"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18"/></svg>停車費</button>
@@ -432,9 +488,9 @@ const pad=n=>String(n).padStart(2,'0');
 const hm=d=>pad(d.getHours())+':'+pad(d.getMinutes());
 
 /* 標題動畫 */
-const hv=$('#hv');
-function hvEnd(){$('#hvSkip').hidden=true;$('#hvReplay').hidden=false}
-function hvStart(){$('#hvSkip').hidden=false;$('#hvReplay').hidden=true}
+const hv=$('#hv');try{hv.muted=true;hv.defaultMuted=true;hv.playsInline=true;hv.setAttribute('webkit-playsinline','')}catch(e){}
+function hvEnd(){if(!hv.currentTime||hv.error)hv.classList.add('off');$('#hvSkip').hidden=true;$('#hvReplay').hidden=false}
+function hvStart(){hv.classList.remove('off');$('#hvSkip').hidden=false;$('#hvReplay').hidden=true}
 hv.addEventListener('timeupdate',()=>{if(hv.duration&&hv.currentTime>=hv.duration-0.3)hvEnd()});
 hv.addEventListener('ended',hvEnd);
 hv.addEventListener('error',hvEnd);
@@ -716,6 +772,70 @@ $('#lvTest').addEventListener('click',async()=>{
   dg.textContent=out.join('\n');
 });
 
+/* 旅遊景點 */
+const TRIP=[
+  {q:'景點',b:'附近景點',s:'依距離列出，可看評價與照片',main:1},
+  {q:'公園',b:'公園綠地',s:'散步、野餐、放電'},
+  {q:'老街',b:'老街',s:'逛街吃小吃'},
+  {q:'古蹟 廟宇',b:'古蹟廟宇',s:'歷史建築與名廟'},
+  {q:'博物館 美術館',b:'博物館',s:'展覽、雨天好去處'},
+  {q:'親子景點',b:'親子景點',s:'帶小孩出門'},
+  {q:'步道 登山',b:'步道登山',s:'健行、森林'},
+  {q:'海邊 沙灘',b:'海邊',s:'看海、玩水'},
+  {q:'夜景 觀景台',b:'夜景',s:'晚上看風景'},
+  {q:'觀光工廠',b:'觀光工廠',s:'DIY、伴手禮'},
+  {q:'夜市',b:'夜市',s:'晚上吃喝玩樂'},
+  {q:'景觀咖啡',b:'景觀咖啡',s:'喝咖啡看風景'}
+];
+const TF=[['free','免費'],['kid','親子'],['indoor','室內／雨天'],['pet','寵物友善'],['photo','拍照打卡']];
+const TFQ={free:'免費',kid:'親子',indoor:'室內',pet:'寵物友善',photo:'打卡'};
+let tfs=new Set(load('pk_tf',[])),wish=load('pk_wish',[]);
+function renderTrip(){
+  $('#tquick').innerHTML=TRIP.map(i=>`<a class="qk${i.main?' main':''}" href="${esc(maps(i.q))}" target="_blank" rel="noopener"><b>${esc(i.b)}</b><span>${esc(i.s)}</span></a>`).join('');
+  $('#tfilters').innerHTML=TF.map(([k,t])=>`<button class="chip" data-k="${k}" aria-pressed="${tfs.has(k)}">${t}</button>`).join('');
+  updTrip();renderWish();renderNew();
+}
+function updTrip(){
+  const n=$('#tName').value.trim(),f=[...tfs].map(k=>TFQ[k]).join(' ');
+  const q=(f?f+' ':'')+(n||'景點');
+  $('#tGo').href=maps(q);
+  $('#tPark').href=maps(VQ[veh].lot+(n?near(n):''));
+  $('#tFood').href=maps('美食'+(n?near(n):''));
+  $('#tHint').textContent='會搜尋：'+q;
+  save('pk_tname',$('#tName').value);
+}
+function renderWish(){if(typeof renderNew==='function'&&document.getElementById('nList').childElementCount)setTimeout(renderNew,0);
+  const L=wish.map((w,i)=>({...w,i})).sort((a,b)=>(a.d-b.d)||(b.t-a.t));
+  $('#wish').innerHTML=L.length?L.map(w=>`<li class="${w.d?'done':''}"><div class="nm"><b>${esc(w.n)}</b><span class="lvMeta">${w.d?'已去過':''}</span></div><div class="acts"><button class="chk" data-chk="${w.i}">${w.d?'✓ 去過了':'去過了'}</button><a class="a3" href="${esc(maps(w.n))}" target="_blank" rel="noopener">導航</a><a class="a1" href="${esc(maps(VQ[veh].lot+near(w.n)))}" target="_blank" rel="noopener">附近停車</a><a class="line" href="${esc(lineUrl('一起去：'+w.n+'\n導航：'+gmap(w.n)))}" target="_blank" rel="noopener">LINE</a><button class="ax" data-del="${w.i}">刪除</button></div></li>`).join(''):'<li class="empty">還沒有想去的地方</li>';
+}
+function addWish(n){n=(n||'').trim();if(!n)return false;wish.push({n,d:0,t:Date.now()});save('pk_wish',wish);renderWish();return true}
+$('#tName').value=load('pk_tname','');
+$('#tName').addEventListener('input',updTrip);
+$('#tfilters').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const k=b.dataset.k;tfs.has(k)?tfs.delete(k):tfs.add(k);save('pk_tf',[...tfs]);renderTrip()});
+$('#wAdd').addEventListener('click',()=>{if(addWish($('#wName').value))$('#wName').value='';else $('#wName').focus()});
+$('#wName').addEventListener('keydown',e=>{if(e.key==='Enter')$('#wAdd').click()});
+$('#tToWish').addEventListener('click',()=>{if(addWish($('#tName').value)){$('#tToWish').textContent='已加入想去清單';setTimeout(()=>$('#tToWish').textContent='加入想去清單',1500)}else $('#tName').focus()});
+$('#wish').addEventListener('click',e=>{
+  const c=e.target.closest('[data-chk]'),d=e.target.closest('[data-del]');
+  if(c){const w=wish[+c.dataset.chk];w.d=w.d?0:1;save('pk_wish',wish);renderWish()}
+  if(d){if(d.dataset.sure){wish.splice(+d.dataset.del,1);save('pk_wish',wish);renderWish()}else{d.dataset.sure=1;d.textContent='確定刪除？'}}
+});
+$('#vCar').addEventListener('click',()=>{updTrip();renderWish()});$('#vMoto').addEventListener('click',()=>{updTrip();renderWish()});
+
+/* 2026 熱門新景點 */
+const NEWSPOT=[{"n": "淡江大橋", "v": 28070, "k": 1, "c": "新北市淡水", "r": "北", "s": "世界級建築師設計的斜張橋，可走上橋、騎單車看夕陽", "f": "免費"}, {"n": "台中綠美圖", "v": 24203, "k": 2, "c": "台中市西屯區", "r": "中", "s": "美術館加圖書館的複合場館，建築本身就是看點", "f": "圖書館等區免費，部分展覽100元"}, {"n": "漢神洲際購物廣場", "v": 21342, "k": 3, "c": "台中市北屯區", "r": "中", "s": "洲際棒球場旁的大型商場，品牌多、有都市露營區", "f": "免門票"}, {"n": "台中海洋館", "v": 18071, "k": 4, "c": "台中市清水區", "r": "中", "s": "河川到海洋的生態館，開放式企鵝館、水母、珊瑚", "f": "全票500元"}, {"n": "國家鐵道博物館", "v": 8079, "k": 5, "c": "台北市信義區", "r": "北", "s": "台北機廠改建，看蒸汽火車、老工廠與1935年員工澡堂", "f": "部分區域免費"}, {"n": "國家檔案館", "v": 3582, "k": 9, "c": "新北市林口區", "r": "北", "s": "國家級檔案館，有常設展與特展", "f": "免費"}, {"n": "西門地下市 UNDERCITY", "c": "台北市萬華區", "r": "北", "s": "西門町地下街改造的新商場", "f": "免門票"}, {"n": "關渡探險樂園", "c": "台北市北投區", "r": "北", "s": "約70隻會動的恐龍，親子放電", "f": "需購票"}, {"n": "航空城博物館園區 05警戒區", "c": "桃園市大園區", "r": "北", "s": "站在軍機旁，還能試穿真的空軍飛行衣", "f": "免費"}, {"n": "九九峰氦氣球樂園", "v": 2546, "k": 10, "c": "南投縣草屯鎮", "r": "中", "s": "搭大型氦氣球升空168公尺，俯瞰九九峰山景", "f": "入園199元，氦氣球699元"}, {"n": "太陽城文創園區 百變影城", "c": "苗栗縣後龍鎮", "r": "中", "s": "復古電影片場街景，還有巨大海盜船", "f": "需購票"}, {"n": "芊動彰化親子園區", "c": "彰化縣彰化市", "r": "中", "s": "免費親子園區，有3公尺高的攀爬貓裝置", "f": "免費"}, {"n": "台中國際會展中心", "v": 6479, "k": 6, "c": "台中市西屯區", "r": "中", "s": "水湳的大型展覽館，常有消費展", "f": "依展覽而定"}, {"n": "歐樂沃築夢城堡", "v": 6236, "k": 7, "c": "嘉義縣大林鎮", "r": "南", "s": "歐風城堡造景，可做可可巧克力體驗", "f": "全票250元"}, {"n": "海賊庄休閒農場", "c": "嘉義縣新港鄉", "r": "南", "s": "用約五百萬片馬賽克拼成的城堡牆", "f": "需購票"}, {"n": "三井OUTLET 台南二期", "c": "台南市歸仁區", "r": "南", "s": "約240家店，有台灣第一間西松屋", "f": "免門票"}, {"n": "野森動物學校", "v": 4025, "k": 8, "c": "高雄市內門區", "r": "南", "s": "20多種動物近距離互動，有狐狸谷，每日限量入園", "f": "全票399元"}, {"n": "屏東縣立美術館", "c": "屏東縣屏東市", "r": "南", "s": "菸廠老倉庫改建的美術館", "f": "依展覽而定"}, {"n": "恆春出火地質公園", "c": "屏東縣恆春鎮", "r": "南", "s": "地底天然氣冒出地面燃燒的奇景", "f": "免費"}, {"n": "遛遛三星", "c": "宜蘭縣三星鄉", "r": "東", "s": "可以和白狐狸互動，每場限10人", "f": "需購票"}, {"n": "臺東縣立圖書總館", "c": "臺東縣臺東市", "r": "東", "s": "山形建築配大片玻璃窗，被稱為最美圖書館", "f": "免費"}, {"n": "鸚鵡螺圖書館（台泥DAKA園區）", "c": "花蓮縣秀林鄉", "r": "東", "s": "藏在水泥廠裡的特色圖書館", "f": "免費"}];
+let nReg=load('pk_nreg','全部');let nSort=load('pk_nsort','hot');const VMAX=28070;
+function thermo(o){if(!o.v)return '<div class="thermo t0"><span class="tb"><i style="width:8%"></i></span><span class="tl">未列入熱度排行</span></div>';const pct=Math.max(12,Math.round(Math.sqrt(o.v/VMAX)*100));const lv=pct>=80?4:pct>=50?3:pct>=30?2:1;const word=['','熱門','很熱','超熱','爆紅'][lv];return `<div class="thermo t${lv}" aria-label="熱度 ${word}"><span class="tb"><i style="width:${pct}%"></i></span><span class="tl">${word}・${o.v.toLocaleString()} 則・第${o.k}名</span></div>`}
+function renderNew(){
+  $('#nRegion').innerHTML=['全部','北','中','南','東'].map(r=>`<button class="chip" data-r="${r}" aria-pressed="${r===nReg}">${r==='全部'?'全部':r+'部'}</button>`).join('');
+  document.querySelectorAll('#nSort .chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===nSort));
+  let L=NEWSPOT.filter(o=>nReg==='全部'||o.r===nReg);
+  if(nSort==='hot')L=L.slice().sort((a,b)=>(b.v||0)-(a.v||0));
+  $('#nList').innerHTML=L.map(o=>{const q=o.n+' '+o.c,inW=wish.some(w=>w.n===o.n);return `<li><div class="nm"><b>${esc(o.n)}</b><span class="lvMeta" style="white-space:nowrap">${esc(o.c)}</span></div>${thermo(o)}<div class="ad" style="color:var(--ink)">${esc(o.s)}</div><div class="ad">費用：${esc(o.f)}</div><div class="acts"><a class="a3" href="${esc(maps(q))}" target="_blank" rel="noopener">導航</a><a class="a1" href="${esc(maps(VQ[veh].lot+near(q)))}" target="_blank" rel="noopener">附近停車</a><a class="a2" href="${esc(maps('美食'+near(q)))}" target="_blank" rel="noopener">附近美食</a><a class="ax" style="text-decoration:none" href="${esc(gmap(q))}" target="_blank" rel="noopener">即時人潮</a><button class="ax" data-wn="${esc(o.n)}">${inW?'已在想去清單':'想去'}</button></div></li>`}).join('');
+}
+$('#nSort').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;nSort=b.dataset.s;save('pk_nsort',nSort);renderNew()});
+$('#nRegion').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;nReg=b.dataset.r;save('pk_nreg',nReg);renderNew()});
+$('#nList').addEventListener('click',e=>{const b=e.target.closest('[data-wn]');if(!b)return;const n=b.dataset.wn;if(!wish.some(w=>w.n===n)){addWish(n)}renderNew()});
 /* 臺南公有停車場（內建資料） */
 let TN=[];try{TN=JSON.parse(document.getElementById('tnlots').textContent)}catch(e){}
 const TNF=[['ev','充電樁'],['moto','機車可停'],['h24','24小時'],['cheap','每小時20元內']];
@@ -753,8 +873,8 @@ $('#tnMore').addEventListener('click',()=>{tnShow+=20;renderTn()});
 $('#vCar').addEventListener('click',renderTn);$('#vMoto').addEventListener('click',renderTn);
 
 function renderMapSel(){$('#mapSel').innerHTML=Object.entries(MAPS).map(([k,m])=>`<button class="chip" data-m="${k}" aria-pressed="${k===mp}">${m.n}</button>`).join('')}
-$('#mapSel').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;mp=b.dataset.m;save('pk_map',mp);renderMapSel();renderQuick();renderSpot();renderFood();renderPlaces();renderFavs();renderTn()});
-renderMapSel();renderFilters();renderQuick();renderFood();renderSpot();renderPlaces();renderStars();renderFavs();renderTnF();renderTn();tick();
+$('#mapSel').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;mp=b.dataset.m;save('pk_map',mp);renderMapSel();renderQuick();renderSpot();renderFood();renderPlaces();renderFavs();renderTn();renderTrip()});
+renderMapSel();renderFilters();renderQuick();renderFood();renderSpot();renderPlaces();renderStars();renderFavs();renderTnF();renderTn();renderTrip();tick();
 show(load('pk_tab','find'));
 }
 </script>
