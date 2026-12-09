@@ -104,6 +104,7 @@ label.f{display:block;font-size:14px;font-weight:500;margin:10px 0 4px}
     </div>
     <label class="f" for="lvCity">縣市</label>
     <select id="lvCity"></select>
+    <div class="chips" style="margin:10px 0 0"><button class="chip" id="lvFree" aria-pressed="false">只顯示有空位</button><button class="chip" id="lvAuto" aria-pressed="false">每分鐘自動更新</button></div>
     <button class="btn" id="lvGo" style="width:100%;margin-top:12px">用我的位置找空位</button>
     <p class="note" id="lvStat"></p>
     <ul class="plist" id="lvList" style="margin-top:6px"></ul>
@@ -706,7 +707,7 @@ $('#vCar').addEventListener('click',()=>{renderPlaces();renderFavs()});$('#vMoto
 /* 即時空位（TDX 經中繼站） */
 const LC=[['Taipei','臺北市'],['NewTaipei','新北市'],['Taoyuan','桃園市'],['Taichung','臺中市'],['Tainan','臺南市'],['Kaohsiung','高雄市'],['Keelung','基隆市'],['Hsinchu','新竹市'],['HsinchuCounty','新竹縣'],['MiaoliCounty','苗栗縣'],['ChanghuaCounty','彰化縣'],['NantouCounty','南投縣'],['YunlinCounty','雲林縣'],['Chiayi','嘉義市'],['ChiayiCounty','嘉義縣'],['PingtungCounty','屏東縣'],['YilanCounty','宜蘭縣'],['HualienCounty','花蓮縣'],['TaitungCounty','臺東縣'],['PenghuCounty','澎湖縣'],['KinmenCounty','金門縣'],['LienchiangCounty','連江縣']];
 const EP={
-  road:{info:['/v1/Parking/OnStreet/ParkingSegment/City/{c}','/v1/Parking/OnStreet/CurbParkingSegment/City/{c}'],live:['/v1/Parking/OnStreet/ParkingSegmentAvailability/City/{c}','/v1/Parking/OnStreet/CurbSegmentAvailability/City/{c}']},
+  road:{info:['/v1/Parking/OnStreet/ParkingSegment/City/{c}'],live:['/v1/Parking/OnStreet/ParkingSegmentAvailability/City/{c}']},
   lot:{info:['/v1/Parking/OffStreet/CarPark/City/{c}'],live:['/v1/Parking/OffStreet/ParkingAvailability/City/{c}']}
 };
 let lvMode=load('pk_lvmode','road'),lvUrl=load('pk_lvurl',''),lvCache={};
@@ -740,13 +741,24 @@ function availOf(o){
 function dist(a,b){const R=6371000,r=Math.PI/180,dLa=(b[0]-a[0])*r,dLo=(b[1]-a[1])*r;const s=Math.sin(dLa/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(s))}
 const fmtD=m=>m<1000?Math.round(m/10)*10+' 公尺':(m/1000).toFixed(1)+' 公里';
 function myPos(){return new Promise(res=>{if(!navigator.geolocation)return res(null);navigator.geolocation.getCurrentPosition(p=>res([p.coords.latitude,p.coords.longitude]),()=>res(null),{enableHighAccuracy:true,timeout:10000,maximumAge:60000})})}
-$('#lvGo').addEventListener('click',async()=>{
-  const st=$('#lvStat'),ul=$('#lvList');ul.innerHTML='';
+let lvFree=load('pk_lvfree',false),lvAuto=load('pk_lvauto',false),lvShown=false,lvBusy=false,lvMe=null;
+function lvChips(){$('#lvFree').setAttribute('aria-pressed',lvFree);$('#lvAuto').setAttribute('aria-pressed',lvAuto)}
+lvChips();
+$('#lvFree').addEventListener('click',()=>{lvFree=!lvFree;save('pk_lvfree',lvFree);lvChips();if(lvShown)lvRun(true)});
+$('#lvAuto').addEventListener('click',()=>{lvAuto=!lvAuto;save('pk_lvauto',lvAuto);lvChips()});
+setInterval(()=>{if(lvAuto&&lvShown&&!lvBusy&&!document.hidden&&$('#find').classList.contains('on'))lvRun(true)},60000);
+$('#lvGo').addEventListener('click',()=>lvRun(false));
+$('#lvRoad').addEventListener('click',()=>{lvShown=false});$('#lvLot').addEventListener('click',()=>{lvShown=false});$('#lvCity').addEventListener('change',()=>{lvShown=false});
+async function lvRun(auto){
+  if(lvBusy)return;lvBusy=true;try{await lvRun2(auto)}finally{lvBusy=false}
+}
+async function lvRun2(auto){
+  const st=$('#lvStat'),ul=$('#lvList');if(!auto)ul.innerHTML='';
   if(inFrame){st.textContent='即時空位要在 App 版（你自己的 Netlify 網址）才能用；在 Claude 裡面打開時無法連線和定位。';return}
   if(!base()){st.textContent='請先在下方「中繼站設定」填入 Cloudflare 中繼站網址。';$('#lvSet').open=true;return}
   const city=$('#lvCity').value,cn=LC.find(x=>x[0]===city)[1];
-  st.textContent='定位中…';const me=await myPos();
-  st.textContent='讀取'+cn+(lvMode==='road'?'路邊停車格':'停車場')+'資料中…';
+  let me=lvMe;if(!auto||!me){st.textContent='定位中…';me=await myPos();if(me)lvMe=me}
+  if(!auto)st.textContent='讀取'+cn+(lvMode==='road'?'路邊停車格':'停車場')+'資料中…';
   try{
     const ck=lvMode+city;
     if(!lvCache[ck])lvCache[ck]=await getList(EP[lvMode].info,city);
@@ -754,13 +766,15 @@ $('#lvGo').addEventListener('click',async()=>{
     const map={};info.list.forEach(o=>{map[idOf(o)]=o});
     let rows=live.list.map(o=>{const i=map[idOf(o)]||{};const p=posOf(i)||posOf(o);const a=availOf(o);return {n:nameOf(i)||nameOf(o)||'未命名路段',p,av:a.av,tot:a.tot,d:me&&p?dist(me,p):null}}).filter(r=>typeof r.av==='number');
     if(!rows.length){st.textContent=cn+'目前在 TDX 沒有'+(lvMode==='road'?'路邊停車格':'停車場')+'的即時空位資料。';return}
-    if(me)rows=rows.filter(r=>r.d!==null).sort((a,b)=>a.d-b.d);else rows.sort((a,b)=>b.av-a.av);
+    if(lvFree)rows=rows.filter(r=>r.av>0);
+    if(!rows.length){st.textContent='附近目前沒有空位的'+(lvMode==='road'?'路段':'停車場')+'，可以關掉「只顯示有空位」看全部。';ul.innerHTML='';lvShown=true;return}
+        if(me)rows=rows.filter(r=>r.d!==null).sort((a,b)=>a.d-b.d);else rows.sort((a,b)=>b.av-a.av);
     rows=rows.slice(0,25);
-    st.textContent=(me?'離你最近的 ':'（沒有取得定位，依空位多寡排序）前 ')+rows.length+' 筆・'+hm(new Date())+' 更新';
+    st.textContent=(me?'離你最近的 ':'（沒有取得定位，依空位多寡排序）前 ')+rows.length+' 筆'+(lvFree?'（只顯示有空位）':'')+'・'+hm(new Date())+' 更新'+(lvAuto?'・每分鐘自動更新':'');lvShown=true;
     ul.innerHTML=rows.map(r=>{const cls=r.av<0?'b-na':r.av===0?'b-full':r.av<=3?'b-few':'b-ok';const txt=r.av<0?'無資料':r.av===0?'已滿':'剩 '+r.av+' 格';const nav=r.p?maps(r.p[0]+','+r.p[1]):maps(r.n+' '+cn);
       return `<li><div class="nm"><b>${esc(r.n)}</b><span class="badge ${cls}">${esc(txt)}</span></div><div class="lvMeta">${r.d!==null?esc(fmtD(r.d))+'・':''}${r.tot>0?'共 '+esc(r.tot)+' 格':''}</div><div class="acts"><a class="a3" href="${esc(nav)}" target="_blank" rel="noopener">導航</a></div></li>`}).join('');
-  }catch(e){st.textContent='讀取失敗：'+e.message+'。請按「中繼站設定 → 測試連線」看看。'}
-});
+  }catch(e){st.textContent=(auto?'自動更新失敗，稍後再試：':'讀取失敗：')+e.message+(auto?'':'。請按「中繼站設定 → 測試連線」看看。')}
+}
 $('#lvTest').addEventListener('click',async()=>{
   const dg=$('#lvDiag');dg.hidden=false;
   if(inFrame){dg.textContent='在 Claude 裡面無法連線，請用 App 版測試。';return}
@@ -768,7 +782,7 @@ $('#lvTest').addEventListener('click',async()=>{
   if(!base()){dg.textContent='請先填入中繼站網址';return}
   const city=$('#lvCity').value,out=[];dg.textContent='測試中…';
   try{const r=await fetch(base());const j=await r.json();out.push('中繼站：'+(r.ok?'正常':'錯誤 '+r.status)+'・金鑰'+(j.key?'已設定':'未設定')+(j.idLen!=null?'（Id '+j.idLen+' 字，開頭 '+j.idStart+'…；Secret '+j.secretLen+' 字）':''))}catch(e){out.push('中繼站連不上：'+e.message)}
-  for(const m of ['road','lot'])for(const k of ['info','live'])for(const p of EP[m][k]){const path=p.replace('{c}',city);try{const r=await get(path);out.push((r.status===200?'✔ ':'✘ ')+path.replace('/v1/Parking/','')+'  '+r.status+(r.status===200?'・'+arr(r.j).length+' 筆':'・'+(r.t||'').slice(0,80)))}catch(e){out.push('✘ '+path+'  '+e.message)}}
+  for(const m of ['road','lot'])for(const k of ['info','live'])for(const p of EP[m][k]){const path=p.replace('{c}',city);await new Promise(r=>setTimeout(r,700));try{const r=await get(path);out.push((r.status===200?'✔ ':'✘ ')+path.replace('/v1/Parking/','')+'  '+r.status+(r.status===200?'・'+arr(r.j).length+' 筆':'・'+(r.t||'').slice(0,80)))}catch(e){out.push('✘ '+path+'  '+e.message)}}
   dg.textContent=out.join('\n');
 });
 
